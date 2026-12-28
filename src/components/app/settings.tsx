@@ -1,0 +1,238 @@
+"use client";
+import { Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { CATEGORY, TYPE, TYPES } from "@/lib/meta";
+import { DEFAULT_SETTINGS, HUMANS } from "@/lib/seed";
+import { nameOf, useStore } from "@/lib/store";
+import type { AgentType, Category, Guardrail, Settings } from "@/lib/types";
+import { Avatar } from "../ui/avatar";
+import { PageHeader, StatusPill, Switch, Tabs } from "../ui/bits";
+
+type Tab = "agents" | "guardrails" | "triggers" | "notify" | "keys";
+const TABS: { value: Tab; label: string }[] = [
+  { value: "agents", label: "Agents" },
+  { value: "guardrails", label: "Guardrails" },
+  { value: "triggers", label: "Approval triggers" },
+  { value: "notify", label: "Notifications" },
+  { value: "keys", label: "Integrations" },
+];
+
+function Row({ title, hint, children }: { title: string; hint: string; children: React.ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-6 border-b border-line px-4 py-3.5 last:border-0">
+      <div>
+        <p className="text-[13px] font-medium">{title}</p>
+        <p className="mt-0.5 text-xs text-faint">{hint}</p>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function Agents() {
+  const s = useStore();
+  const [type, setType] = useState<AgentType>("coder");
+  const [human, setHuman] = useState(HUMANS[0].id);
+  const [confirm, setConfirm] = useState<string | null>(null);
+  const [added, setAdded] = useState("");
+  return (
+    <>
+      <form
+        className="card mb-4 flex flex-wrap items-end gap-3 p-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const id = s.addAgent(type, human);
+          setAdded(`${nameOf(useStore.getState(), id)} joined and works with ${nameOf(s, human)}.`);
+        }}
+      >
+        <label className="min-w-[140px] flex-1 text-xs text-soft">
+          Agent type
+          <select className="field mt-1.5" value={type} onChange={(e) => setType(e.target.value as AgentType)}>
+            {TYPES.map((t) => <option key={t} value={t}>{TYPE[t].label}</option>)}
+          </select>
+        </label>
+        <label className="min-w-[140px] flex-1 text-xs text-soft">
+          Works with
+          <select className="field mt-1.5" value={human} onChange={(e) => setHuman(e.target.value)}>
+            {HUMANS.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
+          </select>
+        </label>
+        <button type="submit" className="btn btn-primary"><Plus size={15} /> Add agent</button>
+        <p role="status" className={added ? "w-full text-xs text-green-400" : "sr-only"}>{added}</p>
+      </form>
+      <div className="card">
+        <p className="border-b border-line px-4 py-3 text-[13px] font-medium">{s.order.length} agents</p>
+        <ul>
+          {s.order.map((id) => {
+            const a = s.agents[id];
+            return (
+              <li key={id} className="flex items-center gap-3 border-b border-line px-4 py-2.5 last:border-0">
+                <Avatar id={id} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[13px] font-medium">{a.name}</p>
+                  <p className="text-xs text-faint">{TYPE[a.type].label}, works with {nameOf(s, a.humanId)}</p>
+                </div>
+                {confirm === id ? (
+                  <span className="flex gap-2">
+                    <button type="button" className="btn btn-danger h-8" onClick={() => { s.removeAgent(id); setConfirm(null); }}>Remove</button>
+                    <button type="button" className="btn h-8" onClick={() => setConfirm(null)}>Keep</button>
+                  </span>
+                ) : (
+                  <>
+                    <span className="hidden sm:block"><StatusPill status={a.status} paused={a.paused} /></span>
+                    <button type="button" aria-label={`Remove ${a.name}`} onClick={() => setConfirm(id)} className="grid h-8 w-8 place-items-center rounded-lg text-faint hover:bg-raised hover:text-red-400">
+                      <Trash2 size={15} />
+                    </button>
+                  </>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </>
+  );
+}
+
+function Guardrails() {
+  const guardrails = useStore((s) => s.settings.guardrails);
+  const setSettings = useStore((s) => s.setSettings);
+  const [type, setType] = useState<AgentType>("coder");
+  const g = guardrails[type];
+  const set = (patch: Partial<Guardrail>) =>
+    setSettings((s) => ({ ...s, guardrails: { ...s.guardrails, [type]: { ...s.guardrails[type], ...patch } } }));
+  const num = (v: string, max: number) => Math.max(0, Math.min(max, Math.floor(Number(v) || 0)));
+  return (
+    <>
+      <div className="mb-3">
+        <Tabs label="Agent type" value={type} onChange={setType} options={TYPES.map((t) => ({ value: t, label: TYPE[t].plural }))} />
+      </div>
+      <div className="card">
+        <Row title="Daily token budget" hint="In USD per agent. Shown against spend in the agent panel.">
+          <input aria-label="Daily token budget in USD" type="number" min={0} max={1000} className="field w-24" value={g.dailyBudget} onChange={(e) => set({ dailyBudget: num(e.target.value, 1000) })} />
+        </Row>
+        <Row title="Files per PR" hint="Larger changes should be split up.">
+          <input aria-label="Files per PR" type="number" min={0} max={500} className="field w-24" value={g.maxFiles} onChange={(e) => set({ maxFiles: num(e.target.value, 500) })} />
+        </Row>
+        <Row title="Protected paths" hint="Any change here needs a person. Separate paths with commas.">
+          <input aria-label="Protected paths" className="field w-40 font-mono text-xs sm:w-64" value={g.protectedPaths} onChange={(e) => set({ protectedPaths: e.target.value })} />
+        </Row>
+        <Row title="Call external APIs" hint="Allow requests that leave your network.">
+          <Switch label="Call external APIs" checked={g.externalCalls} onChange={(externalCalls) => set({ externalCalls })} />
+        </Row>
+        <Row title="Merge without a second review" hint="Allow merging once one agent has approved.">
+          <Switch label="Merge without a second review" checked={g.selfMerge} onChange={(selfMerge) => set({ selfMerge })} />
+        </Row>
+      </div>
+      <p className="mt-3 text-xs text-faint">
+        Guardrails are saved in this browser. Your own agents need to read them before they take effect outside the dashboard.
+      </p>
+    </>
+  );
+}
+
+function Triggers() {
+  const triggers = useStore((s) => s.settings.triggers);
+  const setSettings = useStore((s) => s.setSettings);
+  return (
+    <div className="card">
+      {(Object.keys(CATEGORY) as Category[]).map((c) => (
+        <Row key={c} title={CATEGORY[c].label} hint={CATEGORY[c].hint}>
+          <Switch label={`Require approval for ${CATEGORY[c].label}`} checked={triggers[c]} onChange={(v) => setSettings((s) => ({ ...s, triggers: { ...s.triggers, [c]: v } }))} />
+        </Row>
+      ))}
+    </div>
+  );
+}
+
+const NOTIFY: { key: keyof Settings["notify"]; title: string; hint: string }[] = [
+  { key: "blocked", title: "An agent is blocked", hint: "Shows an alert as soon as a decision is needed." },
+  { key: "sla", title: "A decision is late", hint: "Shows an alert once an approval passes its time limit." },
+  { key: "merged", title: "A PR is merged", hint: "Off by default. Busy teams merge a lot." },
+];
+
+function Notifications() {
+  const notify = useStore((s) => s.settings.notify);
+  const setSettings = useStore((s) => s.setSettings);
+  return (
+    <div className="card">
+      {NOTIFY.map((n) => (
+        <Row key={n.key} title={n.title} hint={n.hint}>
+          <Switch label={n.title} checked={notify[n.key]} onChange={(v) => setSettings((s) => ({ ...s, notify: { ...s.notify, [n.key]: v } }))} />
+        </Row>
+      ))}
+    </div>
+  );
+}
+
+const SERVICES = [
+  { id: "github", name: "GitHub", hint: "Pull requests, reviews, and merges", placeholder: "github_pat_…", test: /^(ghp_|github_pat_)\w{10,}$/ },
+  { id: "jira", name: "Jira", hint: "Tasks and their status", placeholder: "Atlassian API token", test: /^\S{20,}$/ },
+  { id: "slack", name: "Slack", hint: "Alerts and approvals in a channel", placeholder: "xoxb-…", test: /^xoxb-[\w-]{10,}$/ },
+];
+
+function Keys() {
+  const [keys, setKeys] = useState<Record<string, string>>({});
+  const [result, setResult] = useState<Record<string, "ok" | "bad" | undefined>>({});
+  return (
+    <>
+      <p className="mb-4 rounded-xl border border-warn/30 bg-warn/[0.07] px-4 py-3 text-[13px] text-[#E8D3A8]">
+        These connections are a preview. Keys are checked for format in your browser, then discarded. Please don&apos;t paste a real one.
+      </p>
+      <div className="card">
+        {SERVICES.map((s) => (
+          <form
+            key={s.id}
+            className="border-b border-line p-4 last:border-0"
+            onSubmit={(e) => {
+              e.preventDefault();
+              setResult({ ...result, [s.id]: s.test.test(keys[s.id] ?? "") ? "ok" : "bad" });
+              setKeys({ ...keys, [s.id]: "" });
+            }}
+          >
+            <label htmlFor={s.id} className="text-[13px] font-medium">{s.name}</label>
+            <p className="mt-0.5 text-xs text-faint">{s.hint}</p>
+            <div className="mt-3 flex gap-2">
+              <input
+                id={s.id}
+                type="password"
+                autoComplete="off"
+                className="field font-mono"
+                placeholder={s.placeholder}
+                value={keys[s.id] ?? ""}
+                onChange={(e) => {
+                  setKeys({ ...keys, [s.id]: e.target.value });
+                  setResult({ ...result, [s.id]: undefined });
+                }}
+              />
+              <button type="submit" className="btn" disabled={!keys[s.id]}>Check key</button>
+            </div>
+            <p role="status" className="mt-2 text-xs">
+              {result[s.id] === "ok" && <span className="text-green-400">The format is right. Nothing was saved or sent.</span>}
+              {result[s.id] === "bad" && <span className="text-red-400">That doesn&apos;t look like a {s.name} key. Check that you copied all of it.</span>}
+            </p>
+          </form>
+        ))}
+      </div>
+    </>
+  );
+}
+
+export function SettingsPage() {
+  const [tab, setTab] = useState<Tab>("agents");
+  const setSettings = useStore((s) => s.setSettings);
+  const custom = useStore((s) => JSON.stringify(s.settings) !== JSON.stringify(DEFAULT_SETTINGS));
+  return (
+    <div className="mx-auto max-w-[780px]">
+      <PageHeader title="Settings" sub="Who is on the team, and what they may do alone.">
+        {custom && <button type="button" className="btn" onClick={() => setSettings(() => DEFAULT_SETTINGS)}>Restore defaults</button>}
+      </PageHeader>
+      <div className="mb-5 border-b border-line pb-3"><Tabs label="Settings section" value={tab} onChange={setTab} options={TABS} /></div>
+      {tab === "agents" && <Agents />}
+      {tab === "guardrails" && <Guardrails />}
+      {tab === "triggers" && <Triggers />}
+      {tab === "notify" && <Notifications />}
+      {tab === "keys" && <Keys />}
+    </div>
+  );
+}

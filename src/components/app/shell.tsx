@@ -1,0 +1,109 @@
+"use client";
+import clsx from "clsx";
+import { BarChart3, LayoutDashboard, MessagesSquare, Settings, ShieldCheck } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { TEAM } from "@/lib/seed";
+import { LIVE, activeCount, pendingCount, useStore } from "@/lib/store";
+import { Logo } from "../ui/logo";
+import { Bell } from "./bell";
+import { Drawer } from "./drawer";
+import { Runtime } from "./runtime";
+import { Toasts } from "./toasts";
+
+const NAV = [
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/analytics", label: "Analytics", icon: BarChart3 },
+  { href: "/chat", label: "Team chat", icon: MessagesSquare },
+  { href: "/approvals", label: "Approvals", icon: ShieldCheck },
+  { href: "/settings", label: "Settings", icon: Settings },
+];
+
+function Nav({ mobile }: { mobile?: boolean }) {
+  const path = usePathname();
+  const pending = useStore(pendingCount);
+  return (
+    <nav aria-label="Main" className={mobile ? "grid grid-cols-5" : "space-y-0.5"}>
+      {NAV.map(({ href, label, icon: Icon }) => {
+        const on = path === href;
+        const badge = href === "/approvals" && pending > 0;
+        return (
+          <Link
+            key={href}
+            href={href}
+            aria-current={on ? "page" : undefined}
+            className={clsx(
+              "relative transition-colors",
+              mobile
+                ? "flex flex-col items-center gap-1 py-2 text-[10px]"
+                : "flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium",
+              on ? (mobile ? "text-primary-soft" : "bg-[#1E1E22] text-ink") : "text-soft hover:text-ink",
+            )}
+          >
+            <Icon size={mobile ? 18 : 16} aria-hidden />
+            {label}
+            {badge && (
+              <span
+                className={clsx(
+                  "rounded-full bg-warn px-1.5 text-[10px] font-semibold leading-4 text-black tabular-nums",
+                  mobile ? "absolute right-1/2 top-1 translate-x-5" : "ml-auto",
+                )}
+              >
+                {pending}
+              </span>
+            )}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+export function Shell({ children }: { children: React.ReactNode }) {
+  const active = useStore(activeCount);
+  return (
+    <div className="flex min-h-screen lg:h-screen lg:overflow-hidden">
+      <Runtime />
+      <aside className="hidden w-[208px] shrink-0 flex-col border-r border-line p-3 lg:flex">
+        <Link href="/" className="mb-5 flex h-9 items-center px-2 text-[15px]">
+          <Logo size={22} />
+        </Link>
+        <Nav />
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-line bg-bg/90 px-4 backdrop-blur lg:px-6">
+          <Link href="/" className="text-sm lg:hidden" aria-label="AgentDash home">
+            <Logo size={22} />
+          </Link>
+          <span className="hidden text-sm font-medium sm:inline lg:text-ink">{TEAM}</span>
+          <span className="ml-auto inline-flex items-center gap-2 text-[13px] text-soft">
+            <span className="relative h-2 w-2">
+              <span className="absolute inset-0 animate-ring rounded-full bg-ok" />
+              <span className="absolute inset-0 rounded-full bg-ok" />
+            </span>
+            <span>
+              <span className="tabular-nums text-ink">{active}</span> agents active
+            </span>
+          </span>
+          <Bell />
+        </header>
+        <main className="scroll min-w-0 flex-1 p-4 pb-24 lg:overflow-y-auto lg:p-6">{children}</main>
+      </div>
+
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 backdrop-blur lg:hidden">
+        <Nav mobile />
+      </div>
+      <Drawer />
+      <Toasts />
+      {!LIVE && (
+        <span
+          title="Simulated team. Nothing here is real activity."
+          className="fixed bottom-[68px] left-3 z-20 rounded-full border border-line bg-raised px-2.5 py-1 text-[11px] font-medium text-soft lg:bottom-3"
+        >
+          Demo mode
+        </span>
+      )}
+    </div>
+  );
+}

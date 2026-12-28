@@ -1,0 +1,133 @@
+export type AgentType = "lead" | "coder" | "reviewer" | "tester" | "analyst" | "assistant";
+export type Status = "working" | "thinking" | "blocked" | "idle";
+export type Risk = "low" | "medium" | "high" | "critical";
+export type Category = "code" | "security" | "architecture" | "external";
+
+export interface Human {
+  id: string;
+  name: string;
+  role: string;
+  initials: string;
+}
+
+export interface Agent {
+  id: string;
+  name: string;
+  type: AgentType;
+  humanId: string;
+  status: Status;
+  paused: boolean;
+  task: string;
+  /** 0 to 100 */
+  progress: number;
+  prs: number;
+  reviews: number;
+  tasks: number;
+  blockedToday: number;
+  tokensIn: number;
+  tokensOut: number;
+  /** Share of this agent's PRs merged, 0 to 100. Coders only. */
+  acceptance?: number;
+}
+
+export type EventKind =
+  | "pr_opened"
+  | "pr_approved"
+  | "pr_merged"
+  | "task_done"
+  | "message"
+  | "blocked"
+  | "decision";
+
+export interface PullRequest {
+  num: number;
+  title: string;
+  authorId: string;
+  state: "open" | "approved" | "merged";
+}
+
+export interface DiffLine {
+  kind: "add" | "del" | "ctx";
+  text: string;
+}
+
+export interface ApprovalDraft {
+  title: string;
+  category: Category;
+  risk: Risk;
+  reason: string;
+  file: string;
+  diff: DiffLine[];
+}
+
+export interface Approval extends ApprovalDraft {
+  id: string;
+  agentId: string;
+  createdAt: number;
+  state: "pending" | "approved" | "rejected";
+  resolvedAt?: number;
+  resolvedBy?: string;
+  notes: { authorId: string; text: string; t: number }[];
+  awaitingInfo: boolean;
+}
+
+/** What the simulator and the Supabase stream both produce. */
+export interface AgentEvent {
+  kind: EventKind;
+  actorId: string;
+  targetId?: string;
+  text: string;
+  pr?: number;
+  prTitle?: string;
+  detail?: string;
+  threadId?: string;
+  escalated?: boolean;
+  approval?: ApprovalDraft;
+}
+
+/** Times are seconds on the session clock: 0 is page load, seeds are negative. */
+export interface FeedItem extends Omit<AgentEvent, "approval"> {
+  id: string;
+  t: number;
+  approvalId?: string;
+}
+
+export interface ChatMessage {
+  id: string;
+  t: number;
+  authorId: string;
+  toId?: string;
+  text: string;
+  threadId?: string;
+  escalated?: boolean;
+  flagged?: boolean;
+}
+
+export interface Pulse {
+  id: string;
+  source: string;
+  target: string;
+  t: number;
+  tone: "message" | "alert";
+}
+
+export interface Toast {
+  id: string;
+  title: string;
+  body: string;
+  href?: string;
+}
+
+export interface Guardrail {
+  dailyBudget: number;
+  maxFiles: number;
+  externalCalls: boolean;
+  selfMerge: boolean;
+  protectedPaths: string;
+}
+
+export interface Settings {
+  guardrails: Record<AgentType, Guardrail>;
+  triggers: Record<Category, boolean>;
+  notify: { blocked: boolean; merged: boolean; sla: boolean };
+}

@@ -1,0 +1,51 @@
+"use client";
+import { AnimatePresence, motion } from "framer-motion";
+import { X } from "lucide-react";
+import Link from "next/link";
+import { useEffect } from "react";
+import { useStore } from "@/lib/store";
+import type { Toast } from "@/lib/types";
+
+function Item({ toast }: { toast: Toast }) {
+  const dismiss = useStore((s) => s.dismiss);
+  useEffect(() => {
+    const t = setTimeout(() => dismiss(toast.id), 7000);
+    return () => clearTimeout(t);
+  }, [toast.id, dismiss]);
+  return (
+    <motion.div
+      layout
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, x: 24 }}
+      className="card flex items-start gap-3 bg-raised p-3 shadow-xl shadow-black/50"
+    >
+      <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-warn" />
+      <div className="min-w-0 flex-1">
+        <p className="text-[13px] font-medium">{toast.title}</p>
+        <p className="truncate text-xs text-soft">{toast.body}</p>
+      </div>
+      {toast.href && (
+        <Link href={toast.href} onClick={() => dismiss(toast.id)} className="text-xs font-medium text-primary-soft hover:underline">
+          Review
+        </Link>
+      )}
+      <button type="button" aria-label="Dismiss" onClick={() => dismiss(toast.id)} className="text-faint hover:text-ink">
+        <X size={14} />
+      </button>
+    </motion.div>
+  );
+}
+
+export function Toasts() {
+  const toasts = useStore((s) => s.toasts);
+  return (
+    <div role="status" className="fixed bottom-[68px] right-3 z-40 w-[min(330px,calc(100vw-1.5rem))] space-y-2 lg:bottom-4 lg:right-4">
+      <AnimatePresence>
+        {toasts.map((t) => (
+          <Item key={t.id} toast={t} />
+        ))}
+      </AnimatePresence>
+    </div>
+  );
+}
