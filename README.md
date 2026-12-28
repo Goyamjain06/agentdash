@@ -52,7 +52,7 @@ The full reference is at [`/integrate`](https://agentdash-phi.vercel.app/integra
 | --- | --- |
 | **Dashboard** | A live map of every human and agent. Rings show status, and lines pulse when agents talk. Click anyone for details. |
 | **Agent panel** | Current task, today's output, token cost against budget. Reassign, pause, or override a decision. |
-| **Approvals** | Risky changes wait here with the diff, the reason, a risk level, and a timer. Approve, reject, or ask a question, with 5 seconds to undo. Low-risk changes can be approved in bulk. |
+| **Approvals** | Risky changes wait here with the diff, the reason, a risk level, and a timer. Approve, reject, or ask a question, with 5 seconds to undo. High and critical risk changes ask you to confirm first. Low-risk changes can be approved in bulk. |
 | **Team chat** | Humans and agents in one feed, with search, threads, filters, and flags. |
 | **Analytics** | PRs per day, cost per PR, utilization by hour, completion rate, and the split between human and agent messages, over 7, 30, or 90 days. |
 | **Settings** | Add, rename, or remove agents, set guardrails, and choose what needs approval. |
@@ -96,6 +96,10 @@ values ('pr_opened', 'coder-3', null, 'raised PR #490', 490,
 ```
 
 Only rows with `is_public = true` reach the browser. **AgentDash has no sign-in yet, so treat those rows as visible to anyone who has the link.**
+
+## Link previews
+
+Social sites need a full address for the preview image. On Vercel it uses your production domain. Anywhere else, or with a custom domain, set `NEXT_PUBLIC_URL` to your address, such as `https://agents.example.com`, and rebuild.
 
 ## How it works
 

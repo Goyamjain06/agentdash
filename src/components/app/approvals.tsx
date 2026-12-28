@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Check, CheckCheck, HelpCircle, Timer, X } from "lucide-react";
 import { useState } from "react";
 import { ago, clock } from "@/lib/format";
-import { CATEGORY, RISK } from "@/lib/meta";
+import { CATEGORY, RISK, isSerious } from "@/lib/meta";
 import { answerApproval } from "@/lib/simulator";
 import { LIVE, isWaiting, nameOf, useStore } from "@/lib/store";
 import type { Approval, Category } from "@/lib/types";
@@ -36,6 +36,8 @@ function Card({ a, picked, onPick }: { a: Approval; picked: boolean; onPick: (on
   const askInfo = useStore((s) => s.askInfo);
   const select = useStore((s) => s.select);
   const [asking, setAsking] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const serious = isSerious(a.risk);
   const [question, setQuestion] = useState("");
   const pending = a.state === "pending";
 
@@ -82,11 +84,31 @@ function Card({ a, picked, onPick }: { a: Approval; picked: boolean; onPick: (on
       )}
       {a.awaitingInfo && <p className="mt-2 text-xs text-faint">Waiting for {nameOf({ agents }, a.agentId)} to answer.</p>}
 
-      {pending && !asking && (
+      {pending && !asking && !confirming && (
         <div className="mt-4 flex flex-wrap gap-2">
-          <button type="button" className="btn btn-primary" onClick={() => hold([a.id], "approved")}><Check size={15} /> Approve</button>
-          <button type="button" className="btn btn-danger" onClick={() => hold([a.id], "rejected")}><X size={15} /> Reject</button>
+          <button type="button" className={serious ? "btn btn-ghost" : "btn btn-primary"} onClick={() => (serious ? setConfirming(true) : hold([a.id], "approved"))}><Check size={15} /> Approve</button>
+          <button type="button" className={serious ? "btn btn-reject" : "btn btn-danger"} onClick={() => hold([a.id], "rejected")}><X size={15} /> Reject</button>
           <button type="button" className="btn" onClick={() => setAsking(true)}><HelpCircle size={15} /> Ask for more info</button>
+        </div>
+      )}
+      {pending && confirming && (
+        <div role="group" aria-labelledby={`c-${a.id}`} onKeyDown={(e) => e.key === "Escape" && setConfirming(false)} className="mt-4 rounded-lg border border-bad/40 bg-bad/[0.07] p-3.5">
+          <p id={`c-${a.id}`} className="text-[13px] font-medium">
+            Approve this {RISK[a.risk].label} risk change? This cannot be undone after 5 seconds.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => {
+                setConfirming(false);
+                hold([a.id], "approved");
+              }}
+            >
+              Confirm approve
+            </button>
+            <button type="button" autoFocus className="btn" onClick={() => setConfirming(false)}>Cancel</button>
+          </div>
         </div>
       )}
       {pending && asking && (

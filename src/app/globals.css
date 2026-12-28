@@ -15,6 +15,8 @@
   .btn { @apply inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-line bg-raised px-3 text-[13px] font-medium text-ink transition-colors hover:bg-[#222226] disabled:cursor-not-allowed disabled:opacity-45; }
   .btn-primary { @apply border-transparent bg-primary-deep text-white hover:bg-primary; }
   .btn-danger { @apply border-bad/30 bg-bad/10 text-red-300 hover:bg-bad/20; }
+  .btn-reject { @apply border-transparent bg-red-600 text-white hover:bg-red-700; }
+  .btn-ghost { @apply border-[#3F3F47] bg-transparent text-soft hover:bg-raised hover:text-ink; }
   .field { @apply h-9 w-full rounded-lg border border-line bg-bg px-3 text-[13px] text-ink placeholder:text-faint; }
   textarea.field { @apply h-auto py-2; }
   .scroll { scrollbar-width: thin; scrollbar-color: #2e2e34 transparent; }

@@ -41,3 +41,6 @@ export const CATEGORY: Record<Category, { label: string; hint: string }> = {
   architecture: { label: "Architecture", hint: "New services, schemas, and cross-team contracts" },
   external: { label: "External API", hint: "Calls that leave your network or spend money" },
 };
+
+/** Approving these needs a second look, so the buttons stop favoring it. */
+export const isSerious = (risk: Risk) => risk === "critical" || risk === "high";

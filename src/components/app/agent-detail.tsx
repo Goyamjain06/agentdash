@@ -1,8 +1,9 @@
 "use client";
+import clsx from "clsx";
 import { ArrowLeftRight, Gavel, Pause, Play } from "lucide-react";
 import { useState } from "react";
 import { ago, cost, tokens, usd } from "@/lib/format";
-import { TYPE } from "@/lib/meta";
+import { TYPE, isSerious } from "@/lib/meta";
 import { fill, nameOf, useStore } from "@/lib/store";
 import { Avatar } from "../ui/avatar";
 import { RiskBadge, StatusPill } from "../ui/bits";
@@ -146,7 +147,7 @@ export function AgentDetail({ id }: { id: string }) {
                 <button
                   key={state}
                   type="button"
-                  className={state === "approved" ? "btn btn-primary" : "btn btn-danger"}
+                  className={clsx("btn", isSerious(pending.risk) ? (state === "approved" ? "btn-ghost" : "btn-reject") : state === "approved" ? "btn-primary" : "btn-danger")}
                   disabled={!reason.trim()}
                   onClick={() => {
                     s.hold([pending.id], state, reason.trim());

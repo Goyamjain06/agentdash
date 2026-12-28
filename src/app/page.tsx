@@ -1,4 +1,5 @@
 import { ArrowRight, GitBranch } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { EarlyAccess } from "@/components/landing/early-access";
 import { HeroGraph } from "@/components/landing/hero-graph";
@@ -84,7 +85,17 @@ export default function Landing() {
               See live demo <ArrowRight size={17} aria-hidden />
             </Link>
           </div>
-          <div className="relative mx-auto h-[270px] max-w-6xl sm:h-[620px]">
+          <div className="relative mx-auto mt-6 max-w-[380px] px-5 md:hidden">
+            <Image
+              src="/dashboard-mobile.png"
+              width={780}
+              height={1240}
+              alt="The AgentDash dashboard on a phone: team totals above a map of each person and their agents"
+              className="h-auto w-full rounded-t-[26px] border border-b-0 border-[#34343B]"
+            />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-bg to-transparent" />
+          </div>
+          <div className="relative mx-auto hidden h-[620px] max-w-6xl md:block">
             <HeroGraph />
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-bg to-transparent" />
           </div>

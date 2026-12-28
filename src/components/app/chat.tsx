@@ -8,6 +8,7 @@ import { HUMANS, YOU } from "@/lib/seed";
 import { replyTo } from "@/lib/simulator";
 import { LIVE, fill, isHuman, nameOf, useStore } from "@/lib/store";
 import type { ChatMessage } from "@/lib/types";
+import { AgentPicker } from "../ui/agent-picker";
 import { Avatar } from "../ui/avatar";
 import { Empty, Tabs } from "../ui/bits";
 
@@ -90,7 +91,6 @@ function Message({ m, replies, onThread, query = "" }: { m: ChatMessage; replies
 
 function Composer({ threadId, defaultTo }: { threadId?: string; defaultTo?: string }) {
   const [text, setText] = useState("");
-  const order = useStore((s) => s.order);
   const agents = useStore((s) => s.agents);
   const say = useStore((s) => s.say);
   const [to, setTo] = useState("");
@@ -131,10 +131,7 @@ function Composer({ threadId, defaultTo }: { threadId?: string; defaultTo?: stri
           {threadId ? (
             <span />
           ) : (
-            <select aria-label="Send to" value={agents[to] ? to : ""} onChange={(e) => setTo(e.target.value)} className="h-7 max-w-[200px] rounded-md bg-transparent px-1 text-xs text-soft">
-              <option value="">To everyone</option>
-              {order.map((id) => <option key={id} value={id}>To {agents[id].name}</option>)}
-            </select>
+            <AgentPicker value={agents[to] ? to : ""} onChange={setTo} />
           )}
           <button type="submit" aria-label="Send" disabled={!text.trim()} className="grid h-7 w-7 place-items-center rounded-lg bg-primary-deep text-white hover:bg-primary disabled:opacity-40">
             <ArrowUp size={15} />
