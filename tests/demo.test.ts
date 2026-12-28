@@ -1,10 +1,11 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { APPROVALS } from "@/lib/content";
-import { layout } from "@/lib/layout";
-import { AGENTS, HUMANS, PR_HISTORY } from "@/lib/seed";
+import { report } from "@/lib/analytics";
+import { layout, layoutRows } from "@/lib/layout";
+import { AGENTS, COST_HISTORY, HUMANS, PILOT_COST_HISTORY, PILOT_PR_HISTORY, PR_HISTORY } from "@/lib/seed";
 import { resetSimulator, tick } from "@/lib/simulator";
 import { toEvent } from "@/lib/supabase";
-import { activeCount, initialState, pendingCount, useStore } from "@/lib/store";
+import { UNDO_MS, activeCount, fill, initialState, nameProblem, pendingCount, useStore } from "@/lib/store";
 
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 
@@ -33,10 +34,10 @@ describe("demo team", () => {
   });
 
   it("places everyone apart from each other", () => {
-    for (const portrait of [false, true]) {
-      const pts = Object.values(layout(HUMANS, AGENTS, portrait));
+    for (const [arrange, gap] of [[layout, 55], [layoutRows, 54]] as const) {
+      const pts = Object.values(arrange(HUMANS, AGENTS));
       expect(pts).toHaveLength(34);
-      pts.forEach((p, i) => pts.slice(i + 1).forEach((q) => expect(Math.hypot(p.x - q.x, p.y - q.y)).toBeGreaterThan(55)));
+      pts.forEach((p, i) => pts.slice(i + 1).forEach((q) => expect(Math.hypot(p.x - q.x, p.y - q.y)).toBeGreaterThan(gap)));
     }
   });
 });
@@ -47,7 +48,7 @@ describe("simulator", () => {
     const s = useStore.getState();
     expect(s.prsToday).toBeGreaterThan(60);
     expect(activeCount(s)).toBeGreaterThan(18);
-    expect(pendingCount(s)).toBeLessThanOrEqual(5);
+    expect(pendingCount(s)).toBeLessThanOrEqual(6);
     const blocked = Object.values(s.agents).filter((a) => a.status === "blocked").map((a) => a.id).sort();
     expect(blocked).toEqual(s.approvals.filter((a) => a.state === "pending").map((a) => a.agentId).sort());
     expect(new Set(s.prs.map((p) => p.num)).size).toBe(s.prs.length);
@@ -110,5 +111,82 @@ describe("decisions", () => {
     expect(s.order).toHaveLength(28);
     expect(pendingCount(s)).toBe(2);
     for (let i = 0; i < 100; i++) tick();
+  });
+});
+
+describe("undo", () => {
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+  const find = (id: string) => useStore.getState().approvals.find((a) => a.id === id)!;
+
+  it("changes nothing until the window closes", () => {
+    useStore.getState().hold(["a1"], "approved", "Fine");
+    expect(pendingCount(useStore.getState())).toBe(2);
+    vi.advanceTimersByTime(UNDO_MS - 1);
+    expect(find("a1").state).toBe("pending");
+    expect(useStore.getState().agents["coder-9"].status).toBe("blocked");
+    vi.advanceTimersByTime(1);
+    expect(find("a1")).toMatchObject({ state: "approved", holding: false });
+    expect(find("a1").notes.at(-1)?.text).toBe("Fine");
+    expect(useStore.getState().held).toHaveLength(0);
+  });
+
+  it("puts everything back when undone, including a bulk decision", () => {
+    const before = useStore.getState().feed.length;
+    useStore.getState().hold(["a1", "a2"], "rejected");
+    expect(pendingCount(useStore.getState())).toBe(1);
+    useStore.getState().undo(useStore.getState().held[0].id);
+    vi.advanceTimersByTime(UNDO_MS * 2);
+    expect(pendingCount(useStore.getState())).toBe(3);
+    expect(useStore.getState().feed).toHaveLength(before);
+  });
+
+  it("can't decide the same change twice", () => {
+    useStore.getState().hold(["a1"], "approved");
+    useStore.getState().hold(["a1"], "rejected");
+    expect(useStore.getState().held).toHaveLength(1);
+    vi.advanceTimersByTime(UNDO_MS);
+    expect(find("a1").state).toBe("approved");
+  });
+});
+
+describe("names", () => {
+  it("reach text that was written before the rename", () => {
+    useStore.getState().rename("coder-5", "payments-coder");
+    const s = useStore.getState();
+    expect(s.feed.map((f) => fill(s, f.text))).toContain("asked payments-coder to refactor");
+    s.rename("coder-5", "");
+    expect(useStore.getState().agents["coder-5"].name).toBe("CodeAgent-5");
+    expect(useStore.getState().renamed).toEqual({});
+  });
+
+  it("must be usable and unique", () => {
+    const s = useStore.getState();
+    for (const bad of ["", "   ", "codeagent-7", "Priya", "a".repeat(25), "it's"]) expect(nameProblem(s, bad, "coder-5")).toBeTruthy();
+    expect(nameProblem(s, "CodeAgent-5", "coder-5")).toBeUndefined();
+    s.rename("coder-5", "CodeAgent-7");
+    expect(useStore.getState().agents["coder-5"].name).toBe("CodeAgent-5");
+  });
+
+  it("leaves no unfilled names after a long run", () => {
+    for (let i = 0; i < 200; i++) tick();
+    const s = useStore.getState();
+    for (const x of [...s.feed, ...s.chat]) expect(fill(s, x.text)).not.toMatch(/@\{/);
+  });
+});
+
+describe("time ranges", () => {
+  it("cover their days, and 30 days is still 489 PRs", () => {
+    expect(PILOT_PR_HISTORY).toHaveLength(60);
+    expect(PILOT_COST_HISTORY.length + COST_HISTORY.length).toBe(89);
+    const s = useStore.getState();
+    const r = ([7, 30, 90] as const).map((d) => report(AGENTS, s.prsToday, s.messageCount, d));
+    expect(r.map((x) => x.prs.length)).toEqual([7, 30, 90]);
+    expect(r.map((x) => x.costPerPr.length)).toEqual([7, 30, 90]);
+    expect(r[1].totalPrs).toBe(489);
+    expect(r[0].totalPrs).toBeLessThan(489);
+    expect(r[2].totalPrs).toBeGreaterThan(489);
+    expect(new Set(r.map((x) => x.velocity))).toEqual(new Set([23]));
+    expect(r.flatMap((x) => x.costPerPr).every((d) => d.value > 0)).toBe(true);
   });
 });

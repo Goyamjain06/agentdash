@@ -14,7 +14,7 @@ export function NetworkPanel() {
         <h2 className="text-[13px] font-medium">Agent network</h2>
         <Legend />
       </div>
-      <div className="h-[420px] bg-bg/60 sm:h-[560px] xl:h-auto xl:min-h-0 xl:flex-1">
+      <div className="h-[640px] bg-bg/60 sm:h-[560px] xl:h-auto xl:min-h-0 xl:flex-1">
         <Network />
       </div>
     </section>

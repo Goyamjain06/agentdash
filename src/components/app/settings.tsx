@@ -1,20 +1,23 @@
 "use client";
-import { Plus, Trash2 } from "lucide-react";
+import { ArrowRight, Pencil, Plus, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { CATEGORY, TYPE, TYPES } from "@/lib/meta";
 import { DEFAULT_SETTINGS, HUMANS } from "@/lib/seed";
-import { nameOf, useStore } from "@/lib/store";
+import { BLOCK, CURL } from "@/lib/snippets";
+import { NAME_MAX, defaultName, nameOf, nameProblem, useStore } from "@/lib/store";
 import type { AgentType, Category, Guardrail, Settings } from "@/lib/types";
 import { Avatar } from "../ui/avatar";
 import { PageHeader, StatusPill, Switch, Tabs } from "../ui/bits";
+import { CodeBlock } from "../ui/code";
 
-type Tab = "agents" | "guardrails" | "triggers" | "notify" | "keys";
+type Tab = "agents" | "guardrails" | "triggers" | "notify" | "api";
 const TABS: { value: Tab; label: string }[] = [
   { value: "agents", label: "Agents" },
   { value: "guardrails", label: "Guardrails" },
   { value: "triggers", label: "Approval triggers" },
   { value: "notify", label: "Notifications" },
-  { value: "keys", label: "Integrations" },
+  { value: "api", label: "API" },
 ];
 
 function Row({ title, hint, children }: { title: string; hint: string; children: React.ReactNode }) {
@@ -29,11 +32,56 @@ function Row({ title, hint, children }: { title: string; hint: string; children:
   );
 }
 
+function RenameForm({ id, onDone }: { id: string; onDone: () => void }) {
+  const s = useStore();
+  const a = s.agents[id];
+  const [name, setName] = useState(a.name);
+  const [error, setError] = useState<string>();
+  const usual = defaultName(a);
+  return (
+    <form
+      className="min-w-0 flex-1"
+      onKeyDown={(e) => e.key === "Escape" && onDone()}
+      onSubmit={(e) => {
+        e.preventDefault();
+        const problem = nameProblem(s, name, id);
+        if (problem) return setError(problem);
+        s.rename(id, name);
+        onDone();
+      }}
+    >
+      <div className="flex flex-wrap gap-2">
+        <input
+          autoFocus
+          aria-label={`New name for ${a.name}`}
+          aria-invalid={!!error}
+          maxLength={NAME_MAX}
+          autoComplete="off"
+          className="field h-8 min-w-[140px] flex-1"
+          value={name}
+          onFocus={(e) => e.target.select()}
+          onChange={(e) => {
+            setName(e.target.value);
+            setError(undefined);
+          }}
+        />
+        <button type="submit" className="btn btn-primary h-8">Save</button>
+        <button type="button" className="btn h-8" onClick={onDone}>Cancel</button>
+        {a.name !== usual && (
+          <button type="button" className="btn h-8" onClick={() => { s.rename(id, ""); onDone(); }}>Use {usual}</button>
+        )}
+      </div>
+      {error && <p role="alert" className="mt-1.5 text-xs text-red-400">{error}</p>}
+    </form>
+  );
+}
+
 function Agents() {
   const s = useStore();
   const [type, setType] = useState<AgentType>("coder");
   const [human, setHuman] = useState(HUMANS[0].id);
   const [confirm, setConfirm] = useState<string | null>(null);
+  const [editing, setEditing] = useState<string | null>(null);
   const [added, setAdded] = useState("");
   return (
     <>
@@ -62,17 +110,22 @@ function Agents() {
       </form>
       <div className="card">
         <p className="border-b border-line px-4 py-3 text-[13px] font-medium">{s.order.length} agents</p>
+        <p className="border-b border-line px-4 py-2 text-xs text-faint">New names show everywhere and are saved in this browser.</p>
         <ul>
           {s.order.map((id) => {
             const a = s.agents[id];
             return (
               <li key={id} className="flex items-center gap-3 border-b border-line px-4 py-2.5 last:border-0">
                 <Avatar id={id} />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13px] font-medium">{a.name}</p>
-                  <p className="text-xs text-faint">{TYPE[a.type].label}, works with {nameOf(s, a.humanId)}</p>
-                </div>
-                {confirm === id ? (
+                {editing === id ? (
+                  <RenameForm id={id} onDone={() => setEditing(null)} />
+                ) : (
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[13px] font-medium">{a.name}</p>
+                    <p className="text-xs text-faint">{TYPE[a.type].label}, works with {nameOf(s, a.humanId)}</p>
+                  </div>
+                )}
+                {editing === id ? null : confirm === id ? (
                   <span className="flex gap-2">
                     <button type="button" className="btn btn-danger h-8" onClick={() => { s.removeAgent(id); setConfirm(null); }}>Remove</button>
                     <button type="button" className="btn h-8" onClick={() => setConfirm(null)}>Keep</button>
@@ -80,6 +133,9 @@ function Agents() {
                 ) : (
                   <>
                     <span className="hidden sm:block"><StatusPill status={a.status} paused={a.paused} /></span>
+                    <button type="button" aria-label={`Rename ${a.name}`} onClick={() => { setEditing(id); setConfirm(null); }} className="grid h-8 w-8 place-items-center rounded-lg text-faint hover:bg-raised hover:text-ink">
+                      <Pencil size={14} />
+                    </button>
                     <button type="button" aria-label={`Remove ${a.name}`} onClick={() => setConfirm(id)} className="grid h-8 w-8 place-items-center rounded-lg text-faint hover:bg-raised hover:text-red-400">
                       <Trash2 size={15} />
                     </button>
@@ -165,54 +221,20 @@ function Notifications() {
   );
 }
 
-const SERVICES = [
-  { id: "github", name: "GitHub", hint: "Pull requests, reviews, and merges", placeholder: "github_pat_…", test: /^(ghp_|github_pat_)\w{10,}$/ },
-  { id: "jira", name: "Jira", hint: "Tasks and their status", placeholder: "Atlassian API token", test: /^\S{20,}$/ },
-  { id: "slack", name: "Slack", hint: "Alerts and approvals in a channel", placeholder: "xoxb-…", test: /^xoxb-[\w-]{10,}$/ },
-];
-
-function Keys() {
-  const [keys, setKeys] = useState<Record<string, string>>({});
-  const [result, setResult] = useState<Record<string, "ok" | "bad" | undefined>>({});
+function Api() {
+  const [lang, setLang] = useState<"ts" | "curl">("ts");
   return (
     <>
-      <p className="mb-4 rounded-xl border border-warn/30 bg-warn/[0.07] px-4 py-3 text-[13px] text-[#E8D3A8]">
-        These connections are a preview. Keys are checked for format in your browser, then discarded. Please don&apos;t paste a real one.
-      </p>
-      <div className="card">
-        {SERVICES.map((s) => (
-          <form
-            key={s.id}
-            className="border-b border-line p-4 last:border-0"
-            onSubmit={(e) => {
-              e.preventDefault();
-              setResult({ ...result, [s.id]: s.test.test(keys[s.id] ?? "") ? "ok" : "bad" });
-              setKeys({ ...keys, [s.id]: "" });
-            }}
-          >
-            <label htmlFor={s.id} className="text-[13px] font-medium">{s.name}</label>
-            <p className="mt-0.5 text-xs text-faint">{s.hint}</p>
-            <div className="mt-3 flex gap-2">
-              <input
-                id={s.id}
-                type="password"
-                autoComplete="off"
-                className="field font-mono"
-                placeholder={s.placeholder}
-                value={keys[s.id] ?? ""}
-                onChange={(e) => {
-                  setKeys({ ...keys, [s.id]: e.target.value });
-                  setResult({ ...result, [s.id]: undefined });
-                }}
-              />
-              <button type="submit" className="btn" disabled={!keys[s.id]}>Check key</button>
-            </div>
-            <p role="status" className="mt-2 text-xs">
-              {result[s.id] === "ok" && <span className="text-green-400">The format is right. Nothing was saved or sent.</span>}
-              {result[s.id] === "bad" && <span className="text-red-400">That doesn&apos;t look like a {s.name} key. Check that you copied all of it.</span>}
-            </p>
-          </form>
-        ))}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="max-w-[52ch] text-[13px] text-soft">
+          Your agent asks before a risky change, then waits for someone to decide in AgentDash.
+        </p>
+        <Tabs label="Language" value={lang} onChange={setLang} options={[{ value: "ts", label: "TypeScript" }, { value: "curl", label: "cURL" }]} />
+      </div>
+      {lang === "ts" ? <CodeBlock title="agent.ts" code={BLOCK} /> : <CodeBlock title="POST /api/v1/approvals" code={CURL} />}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-xs text-faint">Preview. The SDK and API aren&apos;t released yet.</p>
+        <Link href="/integrate" className="btn">Read the docs <ArrowRight size={14} aria-hidden /></Link>
       </div>
     </>
   );
@@ -232,7 +254,7 @@ export function SettingsPage() {
       {tab === "guardrails" && <Guardrails />}
       {tab === "triggers" && <Triggers />}
       {tab === "notify" && <Notifications />}
-      {tab === "keys" && <Keys />}
+      {tab === "api" && <Api />}
     </div>
   );
 }

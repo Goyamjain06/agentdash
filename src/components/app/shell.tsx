@@ -1,12 +1,15 @@
 "use client";
 import clsx from "clsx";
-import { BarChart3, LayoutDashboard, MessagesSquare, Settings, ShieldCheck } from "lucide-react";
+import { BarChart3, Code2, LayoutDashboard, MessagesSquare, Settings, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { TEAM } from "@/lib/seed";
 import { LIVE, activeCount, pendingCount, useStore } from "@/lib/store";
 import { Logo } from "../ui/logo";
 import { Bell } from "./bell";
+import { Connect } from "./connect";
+import { DemoBanner } from "./demo-banner";
 import { Drawer } from "./drawer";
 import { Runtime } from "./runtime";
 import { Toasts } from "./toasts";
@@ -17,13 +20,14 @@ const NAV = [
   { href: "/chat", label: "Team chat", icon: MessagesSquare },
   { href: "/approvals", label: "Approvals", icon: ShieldCheck },
   { href: "/settings", label: "Settings", icon: Settings },
+  { href: "/integrate", label: "Integrate", icon: Code2 },
 ];
 
 function Nav({ mobile }: { mobile?: boolean }) {
   const path = usePathname();
   const pending = useStore(pendingCount);
   return (
-    <nav aria-label="Main" className={mobile ? "grid grid-cols-5" : "space-y-0.5"}>
+    <nav aria-label="Main" className={mobile ? "grid grid-cols-6" : "space-y-0.5"}>
       {NAV.map(({ href, label, icon: Icon }) => {
         const on = path === href;
         const badge = href === "/approvals" && pending > 0;
@@ -59,11 +63,31 @@ function Nav({ mobile }: { mobile?: boolean }) {
   );
 }
 
+const HIDE_BANNER = "agentdash.banner.v1";
+
 export function Shell({ children }: { children: React.ReactNode }) {
   const active = useStore(activeCount);
+  const setConnecting = useStore((s) => s.setConnecting);
+  const [banner, setBanner] = useState(!LIVE);
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(HIDE_BANNER)) setBanner(false);
+    } catch {
+      // Storage can be blocked. The banner then comes back on the next visit.
+    }
+  }, []);
+  const dismiss = () => {
+    setBanner(false);
+    try {
+      localStorage.setItem(HIDE_BANNER, "1");
+    } catch {}
+  };
+
   return (
-    <div className="flex min-h-screen lg:h-screen lg:overflow-hidden">
+    <div className={clsx("flex min-h-screen flex-col lg:h-screen lg:overflow-hidden", banner ? "[--banner:52px] sm:[--banner:40px]" : "[--banner:0px]")}>
       <Runtime />
+      {banner && <DemoBanner onDismiss={dismiss} />}
+      <div className="flex min-h-0 flex-1">
       <aside className="hidden w-[208px] shrink-0 flex-col border-r border-line p-3 lg:flex">
         <Link href="/" className="mb-5 flex h-9 items-center px-2 text-[15px]">
           <Logo size={22} />
@@ -77,6 +101,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <Logo size={22} />
           </Link>
           <span className="hidden text-sm font-medium sm:inline lg:text-ink">{TEAM}</span>
+          {!LIVE && !banner && (
+            <button type="button" onClick={() => setConnecting(true)} title="Simulated team. Connect your first agent." className="rounded-md border border-primary/40 bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary-soft hover:bg-primary/20">
+              Demo
+            </button>
+          )}
           <span className="ml-auto inline-flex items-center gap-2 text-[13px] text-soft">
             <span className="relative h-2 w-2">
               <span className="absolute inset-0 animate-ring rounded-full bg-ok" />
@@ -90,20 +119,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </header>
         <main className="scroll min-w-0 flex-1 p-4 pb-24 lg:overflow-y-auto lg:p-6">{children}</main>
       </div>
+      </div>
 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 backdrop-blur lg:hidden">
         <Nav mobile />
       </div>
       <Drawer />
       <Toasts />
-      {!LIVE && (
-        <span
-          title="Simulated team. Nothing here is real activity."
-          className="fixed bottom-[68px] left-3 z-20 rounded-full border border-line bg-raised px-2.5 py-1 text-[11px] font-medium text-soft lg:bottom-3"
-        >
-          Demo mode
-        </span>
-      )}
+      <Connect />
     </div>
   );
 }

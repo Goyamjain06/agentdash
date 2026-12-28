@@ -2,6 +2,7 @@ import { ArrowRight, GitBranch } from "lucide-react";
 import Link from "next/link";
 import { EarlyAccess } from "@/components/landing/early-access";
 import { HeroGraph } from "@/components/landing/hero-graph";
+import { LogoRow } from "@/components/landing/logos";
 import { Logo } from "@/components/ui/logo";
 
 const REPO = "https://github.com/Goyamjain06/agentdash";
@@ -67,6 +68,7 @@ export default function Landing() {
         <Logo />
         <nav className="flex items-center gap-5 text-sm text-soft">
           <a href={REPO} className="inline-flex items-center gap-2 hover:text-ink"><GitBranch size={16} aria-hidden /> <span className="hidden sm:inline">GitHub</span></a>
+          <Link href="/integrate" className="hover:text-ink">Docs</Link>
           <Link href="/dashboard" className="hover:text-ink">Demo</Link>
         </nav>
       </header>
@@ -88,10 +90,11 @@ export default function Landing() {
           </div>
         </section>
 
-        <section aria-label="Scale" className="border-y border-line">
-          <div className="mx-auto grid max-w-6xl divide-y divide-line px-5 text-center sm:grid-cols-2 sm:divide-x sm:divide-y-0">
-            <p className="py-7 text-[17px] text-soft">Built for teams running <span className="font-medium text-ink">5 humans + 29 agents</span></p>
-            <p className="py-7 text-[17px] text-soft">Track <span className="font-medium text-ink">489 PRs</span> across your agent crews</p>
+        <section aria-label="Who it is for" className="border-y border-line">
+          <div className="mx-auto flex max-w-6xl flex-col items-center gap-7 px-5 py-10 text-center">
+            <h2 className="text-lg font-medium tracking-tight">Built for teams running agentic workflows</h2>
+            <LogoRow />
+            <p className="text-xs text-faint">Designed for agents built with these tools. AgentDash is not affiliated with them.</p>
           </div>
         </section>
 

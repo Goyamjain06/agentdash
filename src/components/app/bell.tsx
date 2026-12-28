@@ -3,7 +3,7 @@ import { Bell as BellIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { clock } from "@/lib/format";
-import { nameOf, useStore } from "@/lib/store";
+import { isWaiting, nameOf, useStore } from "@/lib/store";
 import { Avatar } from "../ui/avatar";
 
 export function Bell() {
@@ -12,7 +12,7 @@ export function Bell() {
   const approvals = useStore((s) => s.approvals);
   const agents = useStore((s) => s.agents);
   const now = useStore((s) => s.now);
-  const pending = approvals.filter((a) => a.state === "pending");
+  const pending = approvals.filter(isWaiting);
 
   useEffect(() => {
     if (!open) return;

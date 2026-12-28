@@ -1,7 +1,7 @@
 "use client";
 import { cost, usd } from "@/lib/format";
 import { HUMANS } from "@/lib/seed";
-import { useStore } from "@/lib/store";
+import { isWaiting, useStore } from "@/lib/store";
 import { Avatar } from "../ui/avatar";
 import { StatusPill } from "../ui/bits";
 import { Section, Stat } from "./agent-detail";
@@ -10,7 +10,7 @@ export function HumanDetail({ id }: { id: string }) {
   const s = useStore();
   const h = HUMANS.find((x) => x.id === id)!;
   const crew = s.order.map((x) => s.agents[x]).filter((a) => a.humanId === id);
-  const waiting = s.approvals.filter((a) => a.state === "pending" && s.agents[a.agentId]?.humanId === id).length;
+  const waiting = s.approvals.filter((a) => isWaiting(a) && s.agents[a.agentId]?.humanId === id).length;
   return (
     <div>
       <div className="flex items-center gap-3 p-5 pr-14">

@@ -9,6 +9,7 @@ import {
   MESSAGES_BEFORE,
   PRS,
   SEED_APPROVALS,
+  TYPE_NAME,
   YOU,
   makeAgent,
 } from "./seed";
@@ -19,6 +20,7 @@ import type {
   Approval,
   ChatMessage,
   FeedItem,
+  HeldDecision,
   PullRequest,
   Pulse,
   Settings,
@@ -41,6 +43,10 @@ export interface State {
   feed: FeedItem[];
   chat: ChatMessage[];
   approvals: Approval[];
+  held: HeldDecision[];
+  /** Names people chose, by agent id. */
+  renamed: Record<string, string>;
+  connecting: boolean;
   pulses: Pulse[];
   toasts: Toast[];
   settings: Settings;
@@ -51,8 +57,14 @@ export interface State {
   select: (s: Selection) => void;
   togglePause: (id: string) => void;
   reassign: (from: string, to: string) => void;
-  addAgent: (type: AgentType, humanId: string) => string;
+  addAgent: (type: AgentType, humanId: string, name?: string) => string;
+  /** Gives an agent a new name, or its default one back when the name is empty. */
+  rename: (id: string, name: string) => void;
+  setConnecting: (open: boolean) => void;
   removeAgent: (id: string) => void;
+  /** Decides after UNDO_MS, unless undo() is called first. */
+  hold: (ids: string[], state: "approved" | "rejected", note?: string) => void;
+  undo: (heldId: string) => void;
   decide: (id: string, state: "approved" | "rejected", note?: string) => void;
   askInfo: (id: string, question: string) => string | undefined;
   addNote: (id: string, authorId: string, text: string) => void;
@@ -72,6 +84,26 @@ export const isHuman = (id: string) => HUMANS.some((h) => h.id === id);
 export function nameOf(s: Pick<State, "agents">, id: string) {
   return humanName(id) ?? s.agents[id]?.name ?? "Removed agent";
 }
+
+/** Swaps @{agent-id} for that agent's current name. */
+export const fill = (s: Pick<State, "agents">, text: string) =>
+  text.replace(/@\{([\w-]+)\}/g, (_, id: string) => nameOf(s, id));
+
+export const NAME_MAX = 24;
+export const defaultName = (a: Agent) => a.id.replace(a.type, TYPE_NAME[a.type]);
+
+/** Says what is wrong with a name, or nothing if it can be used. */
+export function nameProblem(s: Pick<State, "agents">, name: string, id?: string) {
+  const clean = name.trim();
+  if (!clean) return "Enter a name.";
+  if (clean.length > NAME_MAX) return `Use ${NAME_MAX} characters or fewer.`;
+  if (!/^[\w][\w .-]*$/.test(clean)) return "Use letters, numbers, spaces, dots, dashes, or underscores.";
+  const taken = [...HUMANS, ...Object.values(s.agents)].some((x) => x.id !== id && x.name.toLowerCase() === clean.toLowerCase());
+  return taken ? "That name is already taken." : undefined;
+}
+
+export const UNDO_MS = 5000;
+const undoTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
 export function initialState(live = LIVE) {
   const agents = live
@@ -94,6 +126,9 @@ export function initialState(live = LIVE) {
     feed: live ? [] : FEED,
     chat: live ? [] : CHAT,
     approvals: live ? [] : SEED_APPROVALS,
+    held: [] as HeldDecision[],
+    renamed: {} as Record<string, string>,
+    connecting: false,
     pulses: [] as Pulse[],
     toasts: [] as Toast[],
     settings: DEFAULT_SETTINGS,
@@ -197,7 +232,7 @@ export const useStore = create<State>()((set, get) => ({
     const a = get().agents[id];
     if (!a || a.status === "blocked") return;
     get().patchAgent(id, { paused: !a.paused, status: a.paused ? "working" : "idle" });
-    get().emit({ kind: "decision", actorId: YOU, text: `${a.paused ? "resumed" : "paused"} ${a.name}` });
+    get().emit({ kind: "decision", actorId: YOU, text: `${a.paused ? "resumed" : "paused"} @{${id}}` });
   },
 
   reassign: (from, to) => {
@@ -207,18 +242,37 @@ export const useStore = create<State>()((set, get) => ({
     if (!a || !b || a.status === "blocked" || b.status === "blocked") return;
     patchAgent(to, { task: a.task, progress: a.progress, status: "working", paused: false });
     patchAgent(from, { task: "Waiting for a task", progress: 0, status: "idle" });
-    emit({ kind: "decision", actorId: YOU, targetId: to, text: `moved a task from ${a.name} to ${b.name}`, detail: a.task });
+    emit({ kind: "decision", actorId: YOU, targetId: to, text: `moved a task from @{${from}} to @{${to}}`, detail: a.task });
   },
 
-  addAgent: (type, humanId) => {
+  addAgent: (type, humanId, name) => {
     const taken = Object.values(get().agents)
       .filter((a) => a.type === type)
       .map((a) => Number(a.id.split("-")[1]) || 0);
-    const agent = makeAgent(type, Math.max(0, ...taken) + 1, humanId);
-    set((s) => ({ agents: { ...s.agents, [agent.id]: agent }, order: [...s.order, agent.id] }));
-    get().emit({ kind: "decision", actorId: YOU, text: `added ${agent.name} to the team` });
+    const agent = makeAgent(type, Math.max(0, ...taken) + 1, humanId, name ? { name } : {});
+    set((s) => ({
+      agents: { ...s.agents, [agent.id]: agent },
+      order: [...s.order, agent.id],
+      renamed: name ? { ...s.renamed, [agent.id]: name } : s.renamed,
+    }));
+    get().emit({ kind: "decision", actorId: YOU, text: `added @{${agent.id}} to the team` });
     return agent.id;
   },
+
+  rename: (id, name) => {
+    const a = get().agents[id];
+    if (!a) return;
+    const next = name.trim() || defaultName(a);
+    if (next === a.name || nameProblem(get(), next, id)) return;
+    get().patchAgent(id, { name: next });
+    set((s) => {
+      const renamed = { ...s.renamed, [id]: next };
+      if (next === defaultName(a)) delete renamed[id];
+      return { renamed };
+    });
+  },
+
+  setConnecting: (connecting) => set({ connecting }),
 
   removeAgent: (id) => {
     const a = get().agents[id];
@@ -226,8 +280,11 @@ export const useStore = create<State>()((set, get) => ({
     set((s) => {
       const agents = { ...s.agents };
       delete agents[id];
+      const renamed = { ...s.renamed };
+      delete renamed[id];
       return {
         agents,
+        renamed,
         order: s.order.filter((x) => x !== id),
         approvals: s.approvals.filter((p) => p.agentId !== id || p.state !== "pending"),
         pulses: s.pulses.filter((p) => p.source !== id && p.target !== id),
@@ -235,6 +292,42 @@ export const useStore = create<State>()((set, get) => ({
       };
     });
     get().emit({ kind: "decision", actorId: YOU, text: `removed ${a.name} from the team` });
+  },
+
+  hold: (ids, state, note) => {
+    const picked = get().approvals.filter((a) => ids.includes(a.id) && isWaiting(a));
+    if (!picked.length) return;
+    const held: HeldDecision = {
+      id: uid("h"),
+      ids: picked.map((a) => a.id),
+      state,
+      note,
+      title: picked.length === 1 ? picked[0].title : `${picked.length} changes`,
+    };
+    set((s) => ({
+      held: [...s.held, held],
+      approvals: s.approvals.map((a) => (held.ids.includes(a.id) ? { ...a, holding: true } : a)),
+    }));
+    // Kept outside React so it still goes through after a page change.
+    undoTimers.set(
+      held.id,
+      setTimeout(() => {
+        if (!get().held.some((h) => h.id === held.id)) return;
+        get().undo(held.id);
+        held.ids.forEach((id) => get().decide(id, state, note));
+      }, UNDO_MS),
+    );
+  },
+
+  undo: (heldId) => {
+    const held = get().held.find((h) => h.id === heldId);
+    if (!held) return;
+    clearTimeout(undoTimers.get(heldId));
+    undoTimers.delete(heldId);
+    set((s) => ({
+      held: s.held.filter((h) => h.id !== heldId),
+      approvals: s.approvals.map((a) => (held.ids.includes(a.id) ? { ...a, holding: false } : a)),
+    }));
   },
 
   decide: (id, state, note) => {
@@ -293,7 +386,7 @@ export const useStore = create<State>()((set, get) => ({
     })),
 
   say: (text, opts = {}) => {
-    const to = opts.toId ? ` to ${nameOf(get(), opts.toId)}` : " to the team";
+    const to = opts.toId ? ` to ${isHuman(opts.toId) ? nameOf(get(), opts.toId) : `@{${opts.toId}}`}` : " to the team";
     return get().emit({
       kind: "message",
       actorId: YOU,
@@ -313,4 +406,6 @@ export const useStore = create<State>()((set, get) => ({
 
 export const isActive = (a: Agent) => a.status === "working" || a.status === "thinking";
 export const activeCount = (s: State) => s.order.reduce((n, id) => n + (isActive(s.agents[id]) ? 1 : 0), 0);
-export const pendingCount = (s: State) => s.approvals.filter((a) => a.state === "pending").length;
+/** Still needs a person. Leaves out decisions that are inside the undo window. */
+export const isWaiting = (a: Approval) => a.state === "pending" && !a.holding;
+export const pendingCount = (s: State) => s.approvals.filter(isWaiting).length;

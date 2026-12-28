@@ -69,6 +69,17 @@ export interface Approval extends ApprovalDraft {
   resolvedBy?: string;
   notes: { authorId: string; text: string; t: number }[];
   awaitingInfo: boolean;
+  /** Decided, but still inside the undo window. */
+  holding?: boolean;
+}
+
+/** One decision, possibly covering several approvals, that can still be undone. */
+export interface HeldDecision {
+  id: string;
+  ids: string[];
+  state: "approved" | "rejected";
+  note?: string;
+  title: string;
 }
 
 /** What the simulator and the Supabase stream both produce. */
@@ -85,7 +96,11 @@ export interface AgentEvent {
   approval?: ApprovalDraft;
 }
 
-/** Times are seconds on the session clock: 0 is page load, seeds are negative. */
+/**
+ * Text may name an agent as @{agent-id}. fill() in the store swaps in its current name,
+ * so a rename also reaches old messages.
+ * Times are seconds on the session clock: 0 is page load, seeds are negative.
+ */
 export interface FeedItem extends Omit<AgentEvent, "approval"> {
   id: string;
   t: number;

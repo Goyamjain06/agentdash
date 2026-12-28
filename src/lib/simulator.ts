@@ -1,6 +1,6 @@
 import { APPROVALS, DONE, EXCHANGES, TASKS } from "./content";
 import { RISK } from "./meta";
-import { isActive, useStore } from "./store";
+import { isActive, isWaiting, useStore } from "./store";
 import type { Agent, AgentType } from "./types";
 
 /*
@@ -9,7 +9,9 @@ import type { Agent, AgentType } from "./types";
  */
 
 const TARGET_ACTIVE = 23;
-const MAX_PENDING = 5;
+const MAX_PENDING = 6;
+/** Two low-risk requests arrive early, so there is something to approve in bulk. */
+const EARLY_BLOCKS = [6, 14];
 
 const pick = <T,>(xs: T[]): T | undefined => xs[Math.floor(Math.random() * xs.length)];
 const chance = (p: number) => Math.random() < p;
@@ -78,13 +80,13 @@ function talk() {
     kind: "message",
     actorId: from.id,
     targetId: to.id,
-    text: `asked ${to.name} ${x.feed}`,
+    text: `asked @{${to.id}} ${x.feed}`,
     detail: x.ask,
   });
   later(4 + Math.floor(Math.random() * 5), () => {
     const now = useStore.getState();
     if (!now.agents[to.id] || !now.agents[from.id]) return;
-    now.emit({ kind: "message", actorId: to.id, targetId: from.id, threadId, text: `replied to ${from.name}`, detail: x.reply });
+    now.emit({ kind: "message", actorId: to.id, targetId: from.id, threadId, text: `replied to @{${from.id}}`, detail: x.reply });
   });
 }
 
@@ -157,7 +159,7 @@ export function tick(live = false) {
   const s = useStore.getState();
   if (s.settings.notify.sla) {
     for (const a of s.approvals) {
-      if (a.state === "pending" && !slaWarned.has(a.id) && s.now - a.createdAt > RISK[a.risk].slaSeconds) {
+      if (isWaiting(a) && !slaWarned.has(a.id) && s.now - a.createdAt > RISK[a.risk].slaSeconds) {
         slaWarned.add(a.id);
         s.toast({ title: "Decision is late", body: a.title, href: "/approvals" });
       }
@@ -174,7 +176,7 @@ export function tick(live = false) {
   if (done) finish(done);
 
   if (s.now % 2 === 0 && chance(0.4)) talk();
-  if (s.now - lastBlock > 40 && chance(0.05)) block();
+  if (EARLY_BLOCKS.includes(s.now) || (s.now - lastBlock > 40 && chance(0.05))) block();
 
   const active = s.order.filter((id) => isActive(s.agents[id])).length;
   if (active < TARGET_ACTIVE && chance(0.25)) {

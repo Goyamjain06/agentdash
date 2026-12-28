@@ -3,7 +3,7 @@ import { ArrowLeftRight, Gavel, Pause, Play } from "lucide-react";
 import { useState } from "react";
 import { ago, cost, tokens, usd } from "@/lib/format";
 import { TYPE } from "@/lib/meta";
-import { nameOf, useStore } from "@/lib/store";
+import { fill, nameOf, useStore } from "@/lib/store";
 import { Avatar } from "../ui/avatar";
 import { RiskBadge, StatusPill } from "../ui/bits";
 import { DiffView } from "../ui/diff";
@@ -40,6 +40,7 @@ export function AgentDetail({ id }: { id: string }) {
   const budget = s.settings.guardrails[a.type].dailyBudget;
   const spent = cost(a);
   const share = budget > 0 ? Math.min(100, (spent / budget) * 100) : 100;
+  const holding = !!pending?.holding;
   const canMove = !pending && a.progress > 0 && peers.length > 0;
 
   return (
@@ -95,8 +96,8 @@ export function AgentDetail({ id }: { id: string }) {
           <button
             type="button"
             className="btn col-span-2"
-            disabled={!pending}
-            title={pending ? undefined : "This agent has no decision waiting"}
+            disabled={!pending || holding}
+            title={holding ? "This decision is about to go through" : pending ? undefined : "This agent has no decision waiting"}
             onClick={() => setMode(mode === "override" ? null : "override")}
           >
             <Gavel size={14} /> Override decision
@@ -130,7 +131,7 @@ export function AgentDetail({ id }: { id: string }) {
           </div>
         )}
 
-        {mode === "override" && pending && (
+        {mode === "override" && pending && !holding && (
           <div className="mt-3 rounded-lg border border-line bg-bg p-3">
             <div className="flex items-start justify-between gap-2">
               <p className="text-[13px] font-medium">{pending.title}</p>
@@ -148,7 +149,7 @@ export function AgentDetail({ id }: { id: string }) {
                   className={state === "approved" ? "btn btn-primary" : "btn btn-danger"}
                   disabled={!reason.trim()}
                   onClick={() => {
-                    s.decide(pending.id, state, reason.trim());
+                    s.hold([pending.id], state, reason.trim());
                     setMode(null);
                     setReason("");
                   }}
@@ -195,7 +196,7 @@ export function AgentDetail({ id }: { id: string }) {
               >
                 <span className="min-w-0">
                   {f.actorId !== id && <span className="text-ink">{nameOf(s, f.actorId)} </span>}
-                  <span className={f.actorId === id ? "first-letter:uppercase inline-block" : undefined}>{f.text}</span>
+                  <span className={f.actorId === id ? "first-letter:uppercase inline-block" : undefined}>{fill(s, f.text)}</span>
                 </span>
                 <span className="shrink-0 text-xs tabular-nums text-faint">{ago(s.now - f.t)}</span>
               </button>

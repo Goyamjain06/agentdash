@@ -3,10 +3,12 @@ import { AlertTriangle, TrendingUp, Trophy } from "lucide-react";
 import {
   Bar, BarChart, CartesianGrid, Cell, LabelList, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
+import { useState } from "react";
 import { number, usd } from "@/lib/format";
 import { report } from "@/lib/analytics";
+import type { Range } from "@/lib/seed";
 import { useStore } from "@/lib/store";
-import { PageHeader } from "../ui/bits";
+import { PageHeader, Tabs } from "../ui/bits";
 import { ChartCard } from "./card";
 import { Heatmap } from "./heatmap";
 
@@ -14,6 +16,13 @@ const INDIGO = "#6366F1";
 const TEAL = "#0D9488";
 const AXIS = { fontSize: 11, fill: "#8A8A96" };
 const GRID = "#1F1F23";
+const RANGES: { value: `${Range}`; label: string }[] = [
+  { value: "7", label: "7D" },
+  { value: "30", label: "30D" },
+  { value: "90", label: "90D" },
+];
+/** Labels to skip between ticks on the day axis. */
+const SKIP: Record<Range, number> = { 7: 0, 30: 5, 90: 14 };
 const axis = { tick: AXIS, tickLine: false, axisLine: false } as const;
 
 function Tip({ active, payload, label, unit, format }: {
@@ -40,12 +49,14 @@ export default function Analytics() {
   const count = useStore((s) => s.messageCount);
   const select = useStore((s) => s.select);
   const team = order.map((id) => agents[id]);
-  const r = report(team, prsToday);
+  const [range, setRange] = useState<Range>(30);
+  const r = report(team, prsToday, count, range);
+  const period = `last ${range} days`;
   const messages = [
-    { name: "Agents", value: count.agent, color: INDIGO },
-    { name: "Humans", value: count.human, color: TEAL },
+    { name: "Agents", value: r.messages.agent, color: INDIGO },
+    { name: "Humans", value: r.messages.human, color: TEAL },
   ];
-  const all = count.agent + count.human;
+  const all = r.messages.agent + r.messages.human;
   const pct = (n: number) => `${all ? Math.round((n / all) * 100) : 0}%`;
 
   const insights = [
@@ -68,7 +79,7 @@ export default function Analytics() {
 
   return (
     <div className="mx-auto max-w-[1280px]">
-      <PageHeader title="Analytics" sub={`${number(r.totalPrs)} PRs in the last 30 days. About ${usd(r.spend)} in tokens today.`} />
+      <PageHeader title="Analytics" sub={`${number(r.totalPrs)} PRs in the ${period}. About ${usd(r.spend)} in tokens today.`} />
 
       <div className="mb-4 grid gap-4 md:grid-cols-3">
         {insights.map((x) => {
@@ -90,20 +101,24 @@ export default function Analytics() {
         })}
       </div>
 
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <p className="text-[13px] text-soft">Charts show the {period}</p>
+        <Tabs label="Time range" value={`${range}`} onChange={(v) => setRange(Number(v) as Range)} options={RANGES} />
+      </div>
       <div className="grid gap-4 lg:grid-cols-3">
-        <ChartCard className="lg:col-span-2" title="PRs per day" note="Last 30 days. Today is still counting." head={["Day", "PRs"]} rows={r.prs.map((d) => [d.day, d.value]).reverse()}>
+        <ChartCard className="lg:col-span-2" title="PRs per day" note="Today is still counting." head={["Day", "PRs"]} rows={r.prs.map((d) => [d.day, d.value]).reverse()}>
           <ResponsiveContainer width="100%" height={240}>
-            <BarChart data={r.prs} margin={{ top: 4, right: 4, bottom: 0, left: -22 }} barCategoryGap={3}>
+            <BarChart data={r.prs} margin={{ top: 4, right: 4, bottom: 0, left: -22 }} barCategoryGap={range === 90 ? 1 : 3}>
               <CartesianGrid vertical={false} stroke={GRID} />
-              <XAxis dataKey="day" {...axis} interval={5} />
+              <XAxis dataKey="day" {...axis} interval={SKIP[range]} />
               <YAxis {...axis} allowDecimals={false} />
               <Tooltip cursor={{ fill: "#ffffff0a" }} content={<Tip unit="PRs" />} />
-              <Bar dataKey="value" fill={INDIGO} radius={[4, 4, 0, 0]} maxBarSize={22} isAnimationActive={false} />
+              <Bar dataKey="value" fill={INDIGO} radius={[4, 4, 0, 0]} maxBarSize={range === 7 ? 48 : 22} isAnimationActive={false} />
             </BarChart>
           </ResponsiveContainer>
         </ChartCard>
 
-        <ChartCard title="Who sends the messages" note="Humans and agents, today" head={["Sender", "Messages", "Share"]} rows={messages.map((m) => [m.name, number(m.value), pct(m.value)])}>
+        <ChartCard title="Who sends the messages" note="Humans and agents" head={["Sender", "Messages", "Share"]} rows={messages.map((m) => [m.name, number(m.value), pct(m.value)])}>
           <div className="relative">
             <ResponsiveContainer width="100%" height={190}>
               <PieChart>
@@ -132,7 +147,7 @@ export default function Analytics() {
           <ResponsiveContainer width="100%" height={220}>
             <LineChart data={r.costPerPr} margin={{ top: 6, right: 8, bottom: 0, left: -18 }}>
               <CartesianGrid vertical={false} stroke={GRID} />
-              <XAxis dataKey="day" {...axis} interval={5} />
+              <XAxis dataKey="day" {...axis} interval={SKIP[range]} />
               <YAxis {...axis} tickFormatter={(v) => `$${v}`} />
               <Tooltip cursor={{ stroke: "#3A3A41" }} content={<Tip unit="per PR" format={usd} />} />
               <Line dataKey="value" stroke={INDIGO} strokeWidth={2} dot={false} activeDot={{ r: 5, stroke: "#111113", strokeWidth: 2 }} isAnimationActive={false} />
@@ -153,7 +168,7 @@ export default function Analytics() {
           </ResponsiveContainer>
         </ChartCard>
 
-        <Heatmap agents={team} />
+        <Heatmap agents={team} days={range} />
       </div>
     </div>
   );

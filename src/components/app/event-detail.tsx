@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { ago } from "@/lib/format";
 import { CATEGORY } from "@/lib/meta";
-import { isHuman, nameOf, useStore } from "@/lib/store";
+import { fill, isHuman, nameOf, useStore } from "@/lib/store";
 import { Avatar } from "../ui/avatar";
 import { RiskBadge } from "../ui/bits";
 import { DiffView } from "../ui/diff";
@@ -24,7 +24,7 @@ export function EventDetail({ id }: { id: string }) {
       <div className="p-5 pr-14">
         <p className="text-xs text-faint">{ago(s.now - e.t)}</p>
         <h2 className="mt-1 text-base font-semibold">
-          {nameOf(s, e.actorId)} {e.text}
+          {nameOf(s, e.actorId)} {fill(s, e.text)}
         </h2>
         {(pr?.title ?? e.prTitle) && <p className="mt-1.5 text-sm text-soft">{pr?.title ?? e.prTitle}</p>}
       </div>
@@ -37,7 +37,9 @@ export function EventDetail({ id }: { id: string }) {
           </div>
           <p className="text-[13px] text-soft">{approval.reason}</p>
           <DiffView file={approval.file} diff={approval.diff} className="mt-3" />
-          {approval.state === "pending" ? (
+          {approval.holding ? (
+            <p className="mt-3 text-[13px] text-soft">This was just decided. You can undo it for a few seconds.</p>
+          ) : approval.state === "pending" ? (
             <Link href="/approvals" className="btn btn-primary mt-3 w-full">Open in approvals</Link>
           ) : (
             <p className="mt-3 text-[13px]">This was {approval.state}.</p>
@@ -59,7 +61,7 @@ export function EventDetail({ id }: { id: string }) {
                 <Avatar id={m.authorId} />
                 <div>
                   <p className="text-[13px] font-medium">{nameOf(s, m.authorId)}</p>
-                  <p className="text-[13px] text-soft">{m.text}</p>
+                  <p className="text-[13px] text-soft">{fill(s, m.text)}</p>
                 </div>
               </li>
             ))}
@@ -74,7 +76,7 @@ export function EventDetail({ id }: { id: string }) {
           </p>
           {related.map((r) => (
             <p key={r.id} className="mt-2 flex justify-between text-[13px] text-soft">
-              <span>{nameOf(s, r.actorId)} {r.text}</span>
+              <span>{nameOf(s, r.actorId)} {fill(s, r.text)}</span>
               <span className="text-xs text-faint">{ago(s.now - r.t)}</span>
             </p>
           ))}

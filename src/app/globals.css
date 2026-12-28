@@ -21,10 +21,16 @@
 }
 
 .react-flow { --xy-background-color: transparent; }
+.swipe-through, .swipe-through * { touch-action: pan-y pinch-zoom !important; }
 .react-flow__attribution { background: transparent !important; }
 .react-flow__attribution a { color: #5b5b66 !important; }
 .react-flow__controls { box-shadow: none !important; border: 1px solid #232327; border-radius: 8px; overflow: hidden; }
 .react-flow__controls-button { background: #18181b !important; border-color: #232327 !important; fill: #a8a8b3 !important; color: #a8a8b3 !important; }
+@media (max-width: 639px) {
+  .react-flow__controls { margin: 8px !important; }
+  .react-flow__controls-button { width: 40px !important; height: 40px !important; }
+  .react-flow__controls-button svg { max-width: 15px !important; max-height: 15px !important; }
+}
 .react-flow__controls-button:hover { background: #222226 !important; }
 .recharts-surface:focus, .recharts-surface *:focus { outline: none; }
 

@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, CheckCircle2, Eye, Gavel, GitMerge, GitPullRequest, MessageSquare, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { ago } from "@/lib/format";
-import { isHuman, nameOf, useStore } from "@/lib/store";
+import { fill, isHuman, nameOf, useStore } from "@/lib/store";
 import type { EventKind, FeedItem } from "@/lib/types";
 import { Empty, Tabs } from "../ui/bits";
 
@@ -64,7 +64,7 @@ export function Feed() {
                 <span className="flex gap-2.5 px-4 py-2.5">
                   <Icon size={15} className="mt-0.5 shrink-0" style={{ color }} aria-hidden />
                   <span className="min-w-0 text-[13px] leading-snug text-soft">
-                    <span className="font-medium text-ink">{nameOf({ agents }, f.actorId)}</span> {f.text}
+                    <span className="font-medium text-ink">{nameOf({ agents }, f.actorId)}</span> {fill({ agents }, f.text)}
                     <span className="mt-0.5 block text-xs tabular-nums text-faint">{ago(now - f.t)}</span>
                   </span>
                 </span>

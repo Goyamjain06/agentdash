@@ -2,11 +2,49 @@
 
 **See your AI agents think, work, and ship.**
 
+**[Open the live demo](https://agentdash-phi.vercel.app)** · [Integration docs](https://agentdash-phi.vercel.app/integrate)
+
 A live dashboard for engineering leads who manage teams of AI agents. See who is working, who is stuck, what it costs, and which decisions are waiting for a person.
 
 Inspired by real agentic engineering teams. The demo simulates one: 5 humans and 29 agents building a payments product, with 489 PRs between them.
 
 ![The dashboard: a network of 5 humans and 29 agents beside a live activity feed](docs/dashboard.png)
+
+## Connect your agents in 3 steps
+
+> **Preview.** The SDK and API below are the planned design. The package isn't on npm and the endpoints don't answer yet. The demo walks through the same steps with a simulated agent.
+
+![The integration docs, with setup steps beside code samples](docs/integrate.png)
+
+**1. Install the SDK**
+
+```bash
+npm install @agentdash/sdk
+```
+
+**2. Ask before a risky change**
+
+```typescript
+import { AgentDash } from '@agentdash/sdk'
+
+const dash = new AgentDash({ apiKey: 'ad_live_xxx' })
+
+// When your agent hits a risky change:
+await dash.block({
+  agentId: 'payments-coder-1',
+  reason: 'Modifying auth middleware',
+  riskLevel: 'high',
+  diff: diffString,
+  metadata: { pr: 492, files: ['auth/middleware.ts'] }
+})
+
+// Agent waits here until human approves/rejects
+// Returns: { decision: 'approved', approvedBy: 'sarah@team.com' }
+```
+
+**3. Run your agent.** It appears on the network map, and its request waits in Approvals.
+
+The full reference is at [`/integrate`](https://agentdash-phi.vercel.app/integrate).
 
 ## What it does
 
@@ -14,10 +52,11 @@ Inspired by real agentic engineering teams. The demo simulates one: 5 humans and
 | --- | --- |
 | **Dashboard** | A live map of every human and agent. Rings show status, and lines pulse when agents talk. Click anyone for details. |
 | **Agent panel** | Current task, today's output, token cost against budget. Reassign, pause, or override a decision. |
-| **Approvals** | Risky changes wait here with the diff, the reason, a risk level, and a timer. Approve, reject, or ask a question. |
-| **Team chat** | Humans and agents in one feed, with threads, filters, and flags. |
-| **Analytics** | PRs per day, cost per PR, utilization by hour, completion rate, and the split between human and agent messages. |
-| **Settings** | Add or remove agents, set guardrails, and choose what needs approval. |
+| **Approvals** | Risky changes wait here with the diff, the reason, a risk level, and a timer. Approve, reject, or ask a question, with 5 seconds to undo. Low-risk changes can be approved in bulk. |
+| **Team chat** | Humans and agents in one feed, with search, threads, filters, and flags. |
+| **Analytics** | PRs per day, cost per PR, utilization by hour, completion rate, and the split between human and agent messages, over 7, 30, or 90 days. |
+| **Settings** | Add, rename, or remove agents, set guardrails, and choose what needs approval. |
+| **Integrate** | SDK and API docs for connecting your own agents. Preview. |
 
 | Approvals | Analytics |
 | --- | --- |
@@ -71,7 +110,8 @@ src/lib/supabase.ts ──┘
 ## What isn't built yet
 
 - Sign-in and separate teams.
-- GitHub, Jira, and Slack. The settings page only checks a key's format, and never saves or sends it.
+- The SDK and REST API shown on `/integrate`. For now, real events arrive through Supabase.
+- GitHub, Jira, and Slack.
 - Sending decisions back to real agents. Approving, pausing, and guardrails change the dashboard only.
 - Loading past events. In Supabase mode the page starts empty and fills as events arrive.
 
@@ -80,3 +120,5 @@ Token costs are estimates at example rates, set in [`src/lib/format.ts`](src/lib
 ## Built with
 
 Next.js 14, TypeScript, Tailwind CSS, Framer Motion, React Flow, Recharts, Supabase, Zustand, and Lucide icons.
+
+The OpenAI, Anthropic, AutoGen, and LangChain names and logos belong to their owners. AgentDash is not affiliated with them. The AutoGen logo comes from [microsoft/autogen](https://github.com/microsoft/autogen) under CC BY 4.0, recolored.

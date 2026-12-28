@@ -128,6 +128,31 @@ export const APPROVALS: ApprovalDraft[] = [
   }`),
   },
   {
+    title: "Post release notes to the public changelog",
+    category: "external",
+    risk: "low",
+    reason: "Publishes text outside the company. The content looks routine.",
+    file: "scripts/changelog.ts",
+    diff: d(`
+  const notes = await draft("2.4");
+- await save("drafts/2.4.md", notes);
++ await publish("changelog", notes);`),
+  },
+  {
+    title: "Update two dev-only dependencies",
+    category: "security",
+    risk: "low",
+    reason: "Both packages run in tests only and never ship. Any dependency change still needs a person.",
+    file: "package.json",
+    diff: d(`
+    "devDependencies": {
+-     "prettier": "3.3.2",
++     "prettier": "3.3.3",
+-     "msw": "2.4.1"
++     "msw": "2.4.9"
+    }`),
+  },
+  {
     title: "Split the ledger into its own service",
     category: "architecture",
     risk: "high",
@@ -172,16 +197,5 @@ export const APPROVALS: ApprovalDraft[] = [
 +     "jose": "^6.0.0",
       "zod": "^3.23.8"
     }`),
-  },
-  {
-    title: "Post release notes to the public changelog",
-    category: "external",
-    risk: "low",
-    reason: "Publishes text outside the company. The content looks routine.",
-    file: "scripts/changelog.ts",
-    diff: d(`
-  const notes = await draft("2.4");
-- await save("drafts/2.4.md", notes);
-+ await publish("changelog", notes);`),
   },
 ];

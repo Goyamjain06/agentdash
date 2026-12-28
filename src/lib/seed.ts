@@ -182,11 +182,11 @@ export const FEED: FeedItem[] = [
   f("f1", -2, { kind: "pr_opened", actorId: "coder-3", text: "raised PR #489", pr: 489, prTitle: prTitle(489) }),
   f("f2", -5, { kind: "pr_approved", actorId: "reviewer-1", text: "approved PR #488", pr: 488, prTitle: prTitle(488), detail: "Two small naming comments, nothing blocking. Tests cover the new path." }),
   f("f3", -10, { kind: "blocked", actorId: "tester-2", text: "blocked, needs human review", detail: APPROVALS[0].reason, approvalId: "a3", escalated: true }),
-  f("f4", -15, { kind: "message", actorId: "lead-Priya", targetId: "coder-5", text: "asked CodeAgent-5 to refactor", threadId: "m13", detail: "The rounding logic is in three places now. Can you pull it into one helper before you add more?" }),
+  f("f4", -15, { kind: "message", actorId: "lead-Priya", targetId: "coder-5", text: "asked @{coder-5} to refactor", threadId: "m13", detail: "The rounding logic is in three places now. Can you pull it into one helper before you add more?" }),
   f("f5", -31, { kind: "pr_merged", actorId: "lead-Kenji", text: "merged PR #484", pr: 484, prTitle: prTitle(484) }),
   f("f6", -48, { kind: "task_done", actorId: "tester-3", text: "cleared the end-to-end suite" }),
   f("f7", -66, { kind: "pr_opened", actorId: "coder-7", text: "raised PR #488", pr: 488, prTitle: prTitle(488) }),
-  f("f8", -92, { kind: "message", actorId: "analyst-1", targetId: "lead-Priya", text: "asked LeadAgent-Priya to reprioritise payouts", threadId: "m9", detail: "Payout p95 went from 410ms to 690ms since Tuesday. The new join is the likely cause." }),
+  f("f8", -92, { kind: "message", actorId: "analyst-1", targetId: "lead-Priya", text: "asked @{lead-Priya} to reprioritise payouts", threadId: "m9", detail: "Payout p95 went from 410ms to 690ms since Tuesday. The new join is the likely cause." }),
   f("f9", -140, { kind: "pr_opened", actorId: "coder-1", text: "raised PR #487", pr: 487, prTitle: prTitle(487) }),
   f("f10", -185, { kind: "pr_approved", actorId: "reviewer-3", text: "approved PR #486", pr: 486, prTitle: prTitle(486), detail: "Simpler than the version it replaces." }),
   f("f11", -260, { kind: "task_done", actorId: "assistant-1", text: "updated the payouts runbook" }),
@@ -201,7 +201,7 @@ export const CHAT: ChatMessage[] = [
   { id: "m5", t: -990, authorId: "elena", toId: "coder-4", threadId: "m4", text: "Hold on that. Do we need the full address, or would postcode and country do?" },
   { id: "m6", t: -960, authorId: "coder-4", toId: "elena", threadId: "m4", text: "Postcode and country cover about 80 percent of the failures. I can send only those two." },
   { id: "m7", t: -680, authorId: "coder-9", toId: "amara", escalated: true, text: "The session change is ready but it touches auth/, so it needs your approval." },
-  { id: "m8", t: -410, authorId: "kenji", text: "CodeAgent-7 is on a run today. Eight PRs and only one sent back." },
+  { id: "m8", t: -410, authorId: "kenji", text: "@{coder-7} is on a run today. Eight PRs and only one sent back." },
   { id: "m9", t: -92, authorId: "analyst-1", toId: "lead-Priya", text: "Payout p95 went from 410ms to 690ms since Tuesday. The new join is the likely cause." },
   { id: "m10", t: -84, authorId: "lead-Priya", toId: "analyst-1", threadId: "m9", text: "Moving the index task to the top of the queue." },
   { id: "m11", t: -60, authorId: "coder-7", toId: "reviewer-1", text: "#488 is ready for review. The part worth your time is the retry loop, the rest is renames." },
@@ -217,6 +217,15 @@ export const PR_HISTORY = [
   24, 29, 26, 31, 28, 29, 47,
 ];
 
+/** The 60 days before that, when the team was only trying agents out. Oldest first. */
+export const PILOT_PR_HISTORY = [
+  1, 1, 1, 2, 1, 1, 2, 1, 1, 1, 2, 1, 2, 1, 1, 1, 2, 1, 1, 2,
+  1, 2, 1, 1, 2, 1, 1, 2, 2, 1, 1, 2, 1, 1, 1, 2, 1, 2, 1, 1,
+  2, 1, 1, 2, 1, 2, 2, 1, 1, 2, 1, 1, 2, 1, 2, 1, 1, 2, 1, 1,
+];
+/** Cost per PR over the same 60 days. Repeatable, falling from about $15 to $10. */
+export const PILOT_COST_HISTORY = PILOT_PR_HISTORY.map((_, i) => Math.round((15 - i * 0.085 + Math.sin(i * 1.7) * 0.7) * 10) / 10);
+
 /** Cost per PR in USD for the 29 days before today. Today's value is computed live. */
 export const COST_HISTORY = [
   9.4, 8.7, 9.1, 8.2, 8.4, 7.6, 7.1, 7.3, 6.6, 6.2, 6.4, 5.8, 5.9, 5.4, 5.5, 5.1,
@@ -225,19 +234,34 @@ export const COST_HISTORY = [
 
 export const MESSAGES_BEFORE = { human: 164, agent: 1236 };
 
-const COMPLETION: Record<AgentType, number> = {
-  lead: 97, coder: 89, reviewer: 96, tester: 84, analyst: 92, assistant: 98,
+export type Range = 7 | 30 | 90;
+
+export const COMPLETION_RATE: Record<Range, Record<AgentType, number>> = {
+  7: { lead: 98, coder: 92, reviewer: 97, tester: 81, analyst: 94, assistant: 99 },
+  30: { lead: 97, coder: 89, reviewer: 96, tester: 84, analyst: 92, assistant: 98 },
+  90: { lead: 95, coder: 86, reviewer: 95, tester: 82, analyst: 90, assistant: 97 },
 };
-export const COMPLETION_RATE = COMPLETION;
 
 /** Share of each hour an agent spent busy, 0 to 1. Repeatable for a given agent and hour. */
 export function utilization(agent: Agent, hoursAgo: number) {
-  let h = 2166136261;
-  for (const ch of `${agent.id}:${hoursAgo}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
-  const noise = ((h >>> 0) % 1000) / 1000;
+  const roll = (key: string) => {
+    let h = 2166136261;
+    for (const ch of `${agent.id}:${key}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+    return ((h >>> 0) % 1000) / 1000;
+  };
+  const hour = hoursAgo % 24;
+  // Part habit, part chance, so long averages keep each agent's pattern.
+  const noise = 0.6 * roll(`h${hour}`) + 0.4 * roll(`${hoursAgo}`);
   const base = Math.min(0.9, 0.3 + agent.tasks * 0.075);
-  const nightly = hoursAgo > 9 && hoursAgo < 17 ? 0.55 : 1;
-  return Math.max(0, Math.min(1, base * nightly + (noise - 0.5) * 0.4));
+  const nightly = hour > 9 && hour < 17 ? 0.55 : 1;
+  return Math.max(0, Math.min(1, base * nightly + (noise - 0.5) * 0.5));
+}
+
+/** The same hour of the day, averaged over a number of days. */
+export function averageUtilization(agent: Agent, hoursAgo: number, days: number) {
+  let total = 0;
+  for (let d = 0; d < days; d++) total += utilization(agent, hoursAgo + d * 24);
+  return total / days;
 }
 
 const guard = (over: Partial<Guardrail>): Guardrail => ({
