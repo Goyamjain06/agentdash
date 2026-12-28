@@ -1,54 +1,51 @@
 /** The planned SDK and API, in one place so the docs, settings and setup steps agree. */
 
-export const INSTALL = "npm install @agentdash/sdk";
+/*
+ * The import is a local path on purpose. "agentdash" and the "@agentdash" scope on npm belong
+ * to other people, so don't show either one, or an npm install line, until a name is ours.
+ */
+export const CHECKPOINT = `// import path confirmed at release
+import { checkpoint } from "./agentdash";
 
-export const slug = (name: string) => name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "my-agent";
+// Call checkpoint() when your agent needs a human
+await checkpoint({
+  title: "Extend session lifetime to 30 days",
+  risk: "critical",     // low | medium | high | critical
+  category: "security", // code | security | architecture | external
+  reason: "auth/ is a protected path and requires human review.",
+  file: "services/auth/session.ts",
+  diff: patch,          // unified diff string
+});
+// Agent blocks here. Resumes when approved.
+// Throws AgentDashRejectedError if rejected.`;
 
-export const INIT = `import { AgentDash } from '@agentdash/sdk'
+export const HANDLE = `// import path confirmed at release
+import { checkpoint, AgentDashRejectedError } from "./agentdash";
 
-const dash = new AgentDash({ apiKey: 'ad_live_xxx' })`;
-
-export const BLOCK = `${INIT}
-
-// When your agent hits a risky change:
-await dash.block({
-  agentId: 'payments-coder-1',
-  reason: 'Modifying auth middleware',
-  riskLevel: 'high',
-  diff: diffString,
-  metadata: { pr: 492, files: ['auth/middleware.ts'] }
-})
-
-// Agent waits here until human approves/rejects
-// Returns: { decision: 'approved', approvedBy: 'sarah@team.com' }`;
-
-export const HANDLE = `const { decision, approvedBy } = await dash.block({ /* … */ })
-
-if (decision === 'approved') {
-  await applyChange()
-} else {
-  await revertChange()
+try {
+  await checkpoint(change);
+  await applyChange();
+} catch (error) {
+  if (!(error instanceof AgentDashRejectedError)) throw error;
+  await dropChange();
 }`;
 
-export const connectSnippet = (name: string) => `import { AgentDash } from '@agentdash/sdk'
+export const envFor = (name: string) => `AGENTDASH_URL=https://agentdash.example.com
+AGENTDASH_API_KEY=ad_live_xxx
+AGENTDASH_AGENT="${name.trim()}"`;
 
-const dash = new AgentDash({ apiKey: process.env.AGENTDASH_API_KEY })
-
-// Call this once when your agent starts
-await dash.register({
-  agentId: '${slug(name)}',
-  name: '${name.trim()}',
-  type: 'coder'
-})`;
+export const ENV = envFor("payments-coder");
 
 export const CURL = `curl -X POST "$AGENTDASH_URL/api/v1/approvals" \\
   -H "Authorization: Bearer $AGENTDASH_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{
-    "agentId": "payments-coder-1",
-    "reason": "Modifying auth middleware",
-    "riskLevel": "high",
-    "metadata": { "pr": 492 }
+    "agent": "payments-coder",
+    "title": "Extend session lifetime to 30 days",
+    "risk": "critical",
+    "category": "security",
+    "reason": "auth/ is a protected path and requires human review.",
+    "file": "services/auth/session.ts"
   }'`;
 
 export interface Param {
@@ -81,11 +78,13 @@ export const ENDPOINTS: Endpoint[] = [
     text: "Puts a change in the approval queue and marks the agent as blocked.",
     paramsTitle: "Body",
     params: [
-      { name: "agentId", type: "string", required: true, text: "The agent asking for a decision." },
-      { name: "reason", type: "string", required: true, text: "Why this needs a person. Reviewers read this first." },
-      { name: "riskLevel", type: "enum", required: true, text: "low, medium, high, or critical. Sets how long the decision may wait." },
-      { name: "diff", type: "string", text: "A unified diff, shown next to the reason." },
-      { name: "metadata", type: "object", text: "Anything else worth showing, such as a PR number or file list." },
+      { name: "agent", type: "string", required: true, text: "The agent asking for a decision. The SDK sends AGENTDASH_AGENT." },
+      { name: "title", type: "string", required: true, text: "The change in a few words. Reviewers read this first." },
+      { name: "risk", type: "enum", required: true, text: "low, medium, high, or critical. Sets how long the decision may wait." },
+      { name: "category", type: "enum", required: true, text: "code, security, architecture, or external." },
+      { name: "reason", type: "string", required: true, text: "Why this needs a person." },
+      { name: "file", type: "string", text: "The main file that changes." },
+      { name: "diff", type: "string", text: "A unified diff, shown under the reason." },
     ],
     returns: "Returns the approvalId to poll with.",
     status: "201 Created",
@@ -101,7 +100,7 @@ export const ENDPOINTS: Endpoint[] = [
     method: "GET",
     path: "/api/v1/approvals/:id",
     title: "Get the decision",
-    text: "Polls for the human decision. dash.block() does this for you.",
+    text: "Polls for the human decision. checkpoint() does this for you, and throws if the answer is no.",
     paramsTitle: "Path",
     params: [{ name: "id", type: "string", required: true, text: "The approvalId from the create call." }],
     returns: "status stays pending, and decision stays null, until someone decides.",
@@ -121,11 +120,10 @@ export const ENDPOINTS: Endpoint[] = [
     method: "POST",
     path: "/api/v1/agents/register",
     title: "Register an agent",
-    text: "Adds an agent to the network map. Calling it again with the same agentId updates the agent.",
+    text: "Adds an agent to the network map. checkpoint() does this the first time it runs. Calling it again with the same name updates the agent.",
     paramsTitle: "Body",
     params: [
-      { name: "agentId", type: "string", required: true, text: "A stable ID that you choose." },
-      { name: "name", type: "string", required: true, text: "The name people see. It can be changed later in Settings." },
+      { name: "agent", type: "string", required: true, text: "The agent's name, the same as AGENTDASH_AGENT. People can change how it shows in Settings." },
       { name: "type", type: "enum", required: true, text: "lead, coder, reviewer, tester, analyst, or assistant." },
       { name: "owner", type: "string", text: "The person this agent works with." },
     ],
@@ -135,31 +133,13 @@ export const ENDPOINTS: Endpoint[] = [
   -H "Authorization: Bearer $AGENTDASH_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{
-    "agentId": "payments-coder-1",
-    "name": "payments-coder",
+    "agent": "payments-coder",
     "type": "coder"
   }'`,
     response: `{
-  "agentId": "payments-coder-1",
-  "name": "payments-coder",
+  "agent": "payments-coder",
   "type": "coder",
   "status": "idle"
 }`,
   },
 ];
-
-export const CHECKPOINT = `// 1. Install
-// npm install @agentdash/sdk
-
-import { checkpoint } from "@agentdash/sdk";
-
-// 2. Call checkpoint() when your agent needs a human
-await checkpoint({
-  title: "Extend session lifetime to 30 days",
-  risk: "critical",          // low | medium | high | critical
-  category: "security",      // code | security | architecture | external
-  reason: "auth/ is a protected path and requires human review.",
-  file: "services/auth/session.ts",
-  diff: patch,               // unified diff string
-});
-// ↑ Agent blocks here. Resumes when approved or throws when rejected.`;

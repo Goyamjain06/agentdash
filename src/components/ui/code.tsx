@@ -4,7 +4,7 @@ import { Check, Copy } from "lucide-react";
 import { useEffect, useState } from "react";
 
 // Comments, strings, keywords, numbers. Enough for the short TypeScript, shell and JSON samples here.
-const TOKEN = /(\/\/[^\n]*|\/\*.*?\*\/)|('[^'\n]*'|"[^"\n]*")|\b(import|from|const|new|await|if|else|npm|install|curl|true|false|null)\b|\b(\d+)\b/g;
+const TOKEN = /((?<!:)\/\/[^\n]*|\/\*.*?\*\/)|('[^'\n]*'|"[^"\n]*")|\b(import|from|const|new|await|if|try|catch|throw|instanceof|curl|true|false|null)\b|\b(\d+)\b/g;
 const COLOR = ["", "text-faint", "text-[#86EFAC]", "text-[#C4B5FD]", "text-[#FCD34D]"];
 
 function paint(code: string) {

@@ -3,7 +3,7 @@ import clsx from "clsx";
 import { Check } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { INSTALL, connectSnippet } from "@/lib/snippets";
+import { CHECKPOINT, envFor } from "@/lib/snippets";
 import { YOU } from "@/lib/seed";
 import { NAME_MAX, nameProblem, useStore } from "@/lib/store";
 import { StatusPill } from "../ui/bits";
@@ -68,9 +68,9 @@ function Steps() {
 
       {step === 1 && (
         <>
-          <CodeBlock title="Terminal" code={INSTALL} />
-          <CodeBlock title="agent.ts" code={connectSnippet(name)} className="mt-3" />
-          <p className="mt-3 text-xs text-faint">The SDK is a preview and isn&apos;t on npm yet. This is how it will look.</p>
+          <CodeBlock title=".env" code={envFor(name)} />
+          <CodeBlock title="agent.ts" code={CHECKPOINT} className="mt-3" />
+          <p className="mt-3 text-xs text-faint">The SDK isn&apos;t on npm yet. The import path will be confirmed before the first release.</p>
           <div className="mt-6 flex justify-between">
             <button type="button" className="btn" onClick={() => setStep(0)}>Back</button>
             <button type="button" className="btn btn-primary" onClick={() => setStep(2)}>I&apos;ve added it</button>

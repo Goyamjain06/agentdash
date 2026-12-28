@@ -229,7 +229,7 @@ function Integrations() {
       </p>
       <CodeBlock title="agent.ts" code={CHECKPOINT} />
       <p className="mt-3 text-xs text-faint">
-        @agentdash/sdk isn&apos;t on npm yet. SDK ships when the first paid team onboards.
+        The SDK isn&apos;t on npm yet. The import path will be confirmed before the first release.
       </p>
     </section>
   );

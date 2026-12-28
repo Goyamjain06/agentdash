@@ -3,7 +3,7 @@ import Link from "next/link";
 import { StartLink } from "@/components/docs/start-link";
 import { CodeBlock } from "@/components/ui/code";
 import { Logo } from "@/components/ui/logo";
-import { BLOCK, ENDPOINTS, HANDLE, INIT, INSTALL, type Endpoint } from "@/lib/snippets";
+import { CHECKPOINT, ENDPOINTS, ENV, HANDLE, type Endpoint } from "@/lib/snippets";
 
 export const metadata: Metadata = {
   title: "Integrate",
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 const NAV = [
-  { title: "SDK", links: [["#quickstart", "Quickstart"], ["#install", "Install"], ["#block", "Ask for approval"], ["#decision", "Use the decision"]] },
+  { title: "SDK", links: [["#quickstart", "Quickstart"], ["#setup", "Set up"], ["#checkpoint", "Ask for approval"], ["#rejection", "Handle a rejection"]] },
   { title: "API reference", links: [["#auth", "Authentication"], ...ENDPOINTS.map((e) => [`#${e.id}`, e.title]), ["#errors", "Errors"]] },
 ];
 
@@ -108,7 +108,7 @@ export default function IntegratePage() {
           <section id="quickstart" className="scroll-mt-20 py-10">
             <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Connect your agents</h1>
             <p className="mt-3 max-w-2xl text-[17px] leading-relaxed text-soft">
-              Add one call before a risky change. Your agent stops, a person sees the diff and the reason, and the agent carries on with their answer.
+              Add one call before a risky change. Your agent stops, a person sees the diff and the reason, and the agent only carries on if they approve.
             </p>
             <p role="note" className="mt-6 max-w-2xl rounded-xl border border-warn/30 bg-warn/[0.07] px-4 py-3 text-sm text-[#E8D3A8]">
               <strong className="font-semibold">Preview.</strong> The SDK and API aren&apos;t released yet, so the package can&apos;t be installed and these endpoints don&apos;t answer. This page shows the planned design.
@@ -119,22 +119,26 @@ export default function IntegratePage() {
             </div>
           </section>
 
-          <Row id="install" title="Install" code={<><CodeBlock title="Terminal" code={INSTALL} /><CodeBlock title="agent.ts" code={INIT} /></>}>
-            <p>Add the SDK to your agent&apos;s project, then create a client with your API key.</p>
+          <Row id="setup" title="Set up" code={<CodeBlock title=".env" code={ENV} />}>
+            <p>Give your agent its key, your AgentDash address, and a name. <Mono>checkpoint()</Mono> reads them from the environment, so there is no client to create.</p>
             <p className="mt-3">Keep the key on the server. Anyone who has it can ask for approvals as your agents.</p>
+            <p className="mt-3">The package name and import path will be confirmed before the first release. Until then the samples use <Mono>./agentdash</Mono> as a stand-in.</p>
           </Row>
 
-          <Row id="block" title="Ask for approval" code={<CodeBlock title="agent.ts" code={BLOCK} />}>
+          <Row id="checkpoint" title="Ask for approval" code={<CodeBlock title="agent.ts" code={CHECKPOINT} />}>
             <p>
-              Call <Mono>dash.block()</Mono> before the change is made. The request shows up in <Link href="/approvals" className="text-primary-soft hover:underline">Approvals</Link>, and the agent turns red on the network map.
+              <Mono>checkpoint()</Mono> blocks until a human decides. It resolves when approved and throws <Mono>AgentDashRejectedError</Mono> when rejected, so your agent can&apos;t silently continue after a human says no.
             </p>
-            <p className="mt-3">The promise resolves when someone decides. Until then your agent does nothing, so a change can&apos;t slip through while people are away.</p>
+            <p className="mt-3">
+              Call it before the change is made. The request shows up in <Link href="/approvals" className="text-primary-soft hover:underline">Approvals</Link>, and the agent turns red on the network map.
+            </p>
           </Row>
 
-          <Row id="decision" title="Use the decision" code={<CodeBlock title="agent.ts" code={HANDLE} />}>
+          <Row id="rejection" title="Handle a rejection" code={<CodeBlock title="agent.ts" code={HANDLE} />}>
             <p>
-              <Mono>decision</Mono> is either <Mono>approved</Mono> or <Mono>rejected</Mono>. Handle both. A rejected change should be dropped, not tried again.
+              Put the change after <Mono>checkpoint()</Mono>, so it only runs once someone approves. Catch <Mono>AgentDashRejectedError</Mono> to drop the change and move on.
             </p>
+            <p className="mt-3">Throw anything else again. A network error isn&apos;t an approval.</p>
           </Row>
 
           <Row id="auth" title="Authentication" code={<CodeBlock title="Header" code="Authorization: Bearer ad_live_xxx" />}>
@@ -143,7 +147,7 @@ export default function IntegratePage() {
 
           {ENDPOINTS.map((e) => <EndpointRow key={e.id} e={e} />)}
 
-          <Row id="errors" title="Errors" code={<CodeBlock title="Response" code={`{\n  "error": {\n    "code": "invalid_field",\n    "message": "riskLevel must be low, medium, high, or critical"\n  }\n}`} />}>
+          <Row id="errors" title="Errors" code={<CodeBlock title="Response" code={`{\n  "error": {\n    "code": "invalid_field",\n    "message": "risk must be low, medium, high, or critical"\n  }\n}`} />}>
             <p>Errors use standard HTTP status codes and a JSON body.</p>
             <dl className="mt-4 divide-y divide-line border-y border-line">
               {ERRORS.map(([code, text]) => (

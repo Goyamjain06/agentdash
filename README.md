@@ -12,35 +12,36 @@ Inspired by real agentic engineering teams. The demo simulates one: 5 humans and
 
 ## Connect your agents in 3 steps
 
-> **Preview.** The SDK and API below are the planned design. The package isn't on npm and the endpoints don't answer yet. The demo walks through the same steps with a simulated agent.
+> **Preview.** The SDK and API below are the planned design. The SDK isn't on npm yet, the import path will be confirmed before the first release, and the endpoints don't answer yet. The demo walks through the same steps with a simulated agent.
 
 ![The integration docs, with setup steps beside code samples](docs/integrate.png)
 
-**1. Install the SDK**
+**1. Name your agent**
 
 ```bash
-npm install @agentdash/sdk
+AGENTDASH_URL=https://agentdash.example.com
+AGENTDASH_API_KEY=ad_live_xxx
+AGENTDASH_AGENT="payments-coder"
 ```
 
 **2. Ask before a risky change**
 
 ```typescript
-import { AgentDash } from '@agentdash/sdk'
+// import path confirmed at release
+import { checkpoint } from "./agentdash";
 
-const dash = new AgentDash({ apiKey: 'ad_live_xxx' })
-
-// When your agent hits a risky change:
-await dash.block({
-  agentId: 'payments-coder-1',
-  reason: 'Modifying auth middleware',
-  riskLevel: 'high',
-  diff: diffString,
-  metadata: { pr: 492, files: ['auth/middleware.ts'] }
-})
-
-// Agent waits here until human approves/rejects
-// Returns: { decision: 'approved', approvedBy: 'sarah@team.com' }
+await checkpoint({
+  title: "Extend session lifetime to 30 days",
+  risk: "critical",     // low | medium | high | critical
+  category: "security", // code | security | architecture | external
+  reason: "auth/ is a protected path and requires human review.",
+  file: "services/auth/session.ts",
+  diff: patch,          // unified diff string
+});
+// throws AgentDashRejectedError if rejected
 ```
+
+`checkpoint()` blocks until a human decides. It resolves when approved and throws `AgentDashRejectedError` when rejected, so your agent can't silently continue after a human says no.
 
 **3. Run your agent.** It appears on the network map, and its request waits in Approvals.
 
