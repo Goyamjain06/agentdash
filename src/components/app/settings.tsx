@@ -1,23 +1,22 @@
 "use client";
-import { ArrowRight, Pencil, Plus, Trash2 } from "lucide-react";
-import Link from "next/link";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { CATEGORY, TYPE, TYPES } from "@/lib/meta";
 import { DEFAULT_SETTINGS, HUMANS } from "@/lib/seed";
-import { BLOCK, CURL } from "@/lib/snippets";
+import { CHECKPOINT } from "@/lib/snippets";
 import { NAME_MAX, defaultName, nameOf, nameProblem, useStore } from "@/lib/store";
 import type { AgentType, Category, Guardrail, Settings } from "@/lib/types";
 import { Avatar } from "../ui/avatar";
 import { PageHeader, StatusPill, Switch, Tabs } from "../ui/bits";
 import { CodeBlock } from "../ui/code";
 
-type Tab = "agents" | "guardrails" | "triggers" | "notify" | "api";
+type Tab = "agents" | "guardrails" | "triggers" | "notify" | "integrations";
 const TABS: { value: Tab; label: string }[] = [
   { value: "agents", label: "Agents" },
   { value: "guardrails", label: "Guardrails" },
   { value: "triggers", label: "Approval triggers" },
   { value: "notify", label: "Notifications" },
-  { value: "api", label: "API" },
+  { value: "integrations", label: "Integrations" },
 ];
 
 function Row({ title, hint, children }: { title: string; hint: string; children: React.ReactNode }) {
@@ -221,22 +220,18 @@ function Notifications() {
   );
 }
 
-function Api() {
-  const [lang, setLang] = useState<"ts" | "curl">("ts");
+function Integrations() {
   return (
-    <>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-[52ch] text-[13px] text-soft">
-          Your agent asks before a risky change, then waits for someone to decide in AgentDash.
-        </p>
-        <Tabs label="Language" value={lang} onChange={setLang} options={[{ value: "ts", label: "TypeScript" }, { value: "curl", label: "cURL" }]} />
-      </div>
-      {lang === "ts" ? <CodeBlock title="agent.ts" code={BLOCK} /> : <CodeBlock title="POST /api/v1/approvals" code={CURL} />}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-faint">Preview. The SDK and API aren&apos;t released yet.</p>
-        <Link href="/integrate" className="btn">Read the docs <ArrowRight size={14} aria-hidden /></Link>
-      </div>
-    </>
+    <section aria-labelledby="connect-agents">
+      <h2 id="connect-agents" className="text-base font-semibold tracking-tight">Connect your agents</h2>
+      <p className="mb-4 mt-1.5 max-w-[62ch] text-sm text-soft">
+        Your agents call AgentDash when they hit a decision point. The agent blocks until a human approves or rejects.
+      </p>
+      <CodeBlock title="agent.ts" code={CHECKPOINT} />
+      <p className="mt-3 text-xs text-faint">
+        @agentdash/sdk isn&apos;t on npm yet. SDK ships when the first paid team onboards.
+      </p>
+    </section>
   );
 }
 
@@ -254,7 +249,7 @@ export function SettingsPage() {
       {tab === "guardrails" && <Guardrails />}
       {tab === "triggers" && <Triggers />}
       {tab === "notify" && <Notifications />}
-      {tab === "api" && <Api />}
+      {tab === "integrations" && <Integrations />}
     </div>
   );
 }

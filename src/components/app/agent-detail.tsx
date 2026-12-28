@@ -147,7 +147,7 @@ export function AgentDetail({ id }: { id: string }) {
                 <button
                   key={state}
                   type="button"
-                  className={clsx("btn", isSerious(pending.risk) ? (state === "approved" ? "btn-ghost" : "btn-reject") : state === "approved" ? "btn-primary" : "btn-danger")}
+                  className={clsx("btn", isSerious(pending.risk) ? (state === "approved" ? "" : "btn-reject") : state === "approved" ? "btn-primary" : "btn-danger")}
                   disabled={!reason.trim()}
                   onClick={() => {
                     s.hold([pending.id], state, reason.trim());

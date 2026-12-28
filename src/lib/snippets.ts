@@ -147,3 +147,19 @@ export const ENDPOINTS: Endpoint[] = [
 }`,
   },
 ];
+
+export const CHECKPOINT = `// 1. Install
+// npm install @agentdash/sdk
+
+import { checkpoint } from "@agentdash/sdk";
+
+// 2. Call checkpoint() when your agent needs a human
+await checkpoint({
+  title: "Extend session lifetime to 30 days",
+  risk: "critical",          // low | medium | high | critical
+  category: "security",      // code | security | architecture | external
+  reason: "auth/ is a protected path and requires human review.",
+  file: "services/auth/session.ts",
+  diff: patch,               // unified diff string
+});
+// ↑ Agent blocks here. Resumes when approved or throws when rejected.`;

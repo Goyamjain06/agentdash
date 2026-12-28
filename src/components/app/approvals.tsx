@@ -1,7 +1,7 @@
 "use client";
 import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, CheckCheck, HelpCircle, Timer, X } from "lucide-react";
+import { AlertTriangle, Check, CheckCheck, HelpCircle, Timer, X } from "lucide-react";
 import { useState } from "react";
 import { ago, clock } from "@/lib/format";
 import { CATEGORY, RISK, isSerious } from "@/lib/meta";
@@ -86,7 +86,7 @@ function Card({ a, picked, onPick }: { a: Approval; picked: boolean; onPick: (on
 
       {pending && !asking && !confirming && (
         <div className="mt-4 flex flex-wrap gap-2">
-          <button type="button" className={serious ? "btn btn-ghost" : "btn btn-primary"} onClick={() => (serious ? setConfirming(true) : hold([a.id], "approved"))}><Check size={15} /> Approve</button>
+          <button type="button" className={serious ? "btn" : "btn btn-primary"} onClick={() => (serious ? setConfirming(true) : hold([a.id], "approved"))}>{serious ? <AlertTriangle size={15} className="text-warn" aria-hidden /> : <Check size={15} />} Approve</button>
           <button type="button" className={serious ? "btn btn-reject" : "btn btn-danger"} onClick={() => hold([a.id], "rejected")}><X size={15} /> Reject</button>
           <button type="button" className="btn" onClick={() => setAsking(true)}><HelpCircle size={15} /> Ask for more info</button>
         </div>
