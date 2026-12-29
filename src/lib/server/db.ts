@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import type { ApprovalInput, ApprovalRow, DecideResult, Decision } from "./approvals";
+import type { CallFunction } from "./refunds";
 
 /** Everything the server does with the approvals and api_keys tables. */
 export interface Db {
@@ -13,6 +14,8 @@ export interface Db {
   /** Everything waiting, oldest deadline first, then the most recent finished ones. */
   list(): Promise<{ waiting: ApprovalRow[]; done: ApprovalRow[] }>;
   decide(id: string, decision: Decision, by: string, note: string | null): Promise<DecideResult>;
+  /** Refunds go through functions in the database, which hold the limits. */
+  refunds: CallFunction;
 }
 
 const COLUMNS =
@@ -61,6 +64,9 @@ export function getDb(): Db | null {
     async decide(id, decision, by, note) {
       const { data, error } = await sb.from("approvals").update({ decision, decided_by: by, note }).eq("id", id).select(COLUMNS).maybeSingle();
       return decideResult(db, id, error, data ? toRow(data as unknown as Raw) : null);
+    },
+    async refunds(name, args) {
+      return check(await sb.rpc(name, args));
     },
   };
   return db;

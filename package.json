@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "key": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file=.env.local scripts/create-api-key.ts",
-    "agent": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file=examples/real-agent/.env examples/real-agent/agent.ts"
+    "agent": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file=examples/real-agent/.env examples/real-agent/agent.ts",
+    "refunds:practice": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON evals/refunds/practice.ts",
+    "refunds:review": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON evals/refunds/review.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

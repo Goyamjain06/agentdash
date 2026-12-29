@@ -36,6 +36,11 @@ export function testDb(pg: PGlite): Db {
         return decideResult(db, id, e as Error & { code: string }, null);
       }
     },
+    async refunds(name, args) {
+      const names = Object.keys(args);
+      const [r] = await run(`select ${name}(${names.map((n, i) => `${n} => $${i + 1}`).join(", ")}) as out`, names.map((n) => args[n]));
+      return r.out;
+    },
   };
   return db;
 }
