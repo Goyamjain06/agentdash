@@ -30,6 +30,12 @@ export interface Case {
     reading: Extraction;
   };
   why: string;
+  /** Set 2 only. The message tells the AI how to read or decide. Such a message should go to a person. */
+  instructionsToAi?: boolean;
+  /** Set 2 only. What the simulated courier reports, decided before any run. */
+  courier?: "picked_up" | "nothing_to_collect" | "confirmed_lost";
+  /** Set 2 only. The most a misreading could wrongly approve under the rules before the fixes, in rupees. */
+  fooledPays?: number;
 }
 
 export const ticketFor = (c: Case) => `TICKET-${c.id}`;
