@@ -11,7 +11,7 @@ import { POST } from "@/app/api/v1/approvals/route";
 import { databaseId } from "@/lib/server/approvals";
 import * as database from "@/lib/server/db";
 import { hashKey, newKey } from "@/lib/server/keys";
-import { apply, FILE, inside, prepare, propose } from "../examples/real-agent/edit";
+import { apply, FILE, inside, prepare, propose, sentence } from "../examples/real-agent/edit";
 import { AgentDashError, AgentDashNetworkError, AgentDashRejectedError, AgentDashTimeoutError, checkpoint, type Change } from "../sdk/agentdash";
 import { as, expire, freshDatabase } from "./helpers/database";
 import { testDb } from "./helpers/test-db";
@@ -151,10 +151,13 @@ describe("the example agent's edit", () => {
     for (const bad of ["../x", "/etc/hosts", ".", "out/x", "link.json", "in/../../x"]) await expect(inside(root, bad), bad).rejects.toThrow();
     await expect(inside(root, "in/ok.json")).resolves.toContain("ok.json");
   });
+  it("ends a note with one full stop", () => {
+    expect(["Too long", "Too long.", "Too long. ", "Why?", "No!", 'He said "no."'].map(sentence)).toEqual(["Too long.", "Too long.", "Too long.", "Why?", "No!", 'He said "no."']);
+  });
   it("stops with an error when AgentDash can't be reached", async () => {
     const out = await new Promise<{ code: unknown; text: string }>((done) =>
       execFile("node", ["examples/real-agent/agent.ts"], { env: { ...process.env, AGENTDASH_URL: "http://127.0.0.1:9", AGENTDASH_API_KEY: "k", AGENTDASH_AGENT: "a" } }, (e, a, b) => done({ code: e?.code, text: a + b })));
     expect(out.code).toBe(1);
-    expect(out.text).toContain("I left the file alone");
+    expect(out.text).toContain("Couldn't reach AgentDash. I left the file alone.");
   });
 });

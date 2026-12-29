@@ -30,6 +30,9 @@ export async function prepare(root: string) {
   });
 }
 
+/** Ends text with one full stop, unless it already ends a sentence. People write notes both ways. */
+export const sentence = (text: string) => (/[.!?…]["')\]]*$/.test(text.trim()) ? text.trim() : `${text.trim()}.`);
+
 export interface Proposal {
   file: string;
   before: string;

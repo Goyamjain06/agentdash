@@ -4,7 +4,7 @@
  * Its "idea" is scripted, so it needs no AI key. See README.md in this folder.
  */
 import { AgentDashRejectedError, AgentDashTimeoutError, checkpoint } from "../../sdk/agentdash.ts";
-import { apply, prepare, propose, SANDBOX } from "./edit.ts";
+import { apply, prepare, propose, SANDBOX, sentence } from "./edit.ts";
 
 try {
   await prepare(SANDBOX);
@@ -26,12 +26,11 @@ try {
 
   // Only an approval gets this far. checkpoint() throws for everything else.
   await apply(SANDBOX, proposal);
-  console.log(`Approved by ${approval.approvedBy}${approval.note ? `: ${approval.note}` : ""}. ${proposal.file} is changed.`);
+  console.log(`${sentence(`Approved by ${approval.approvedBy}${approval.note ? `: ${approval.note}` : ""}`)} ${proposal.file} is changed.`);
 } catch (e) {
-  const why = e instanceof Error ? e.message : String(e);
-  if (e instanceof AgentDashRejectedError) console.log(`${why}. I left the file alone.`);
-  else if (e instanceof AgentDashTimeoutError) console.log(`${why}. I left the file alone.`);
-  else console.error(`Stopped: ${why}. I left the file alone.`);
+  const why = sentence(e instanceof Error ? e.message : String(e));
+  if (e instanceof AgentDashRejectedError || e instanceof AgentDashTimeoutError) console.log(`${why} I left the file alone.`);
+  else console.error(`Stopped: ${why} I left the file alone.`);
   // 2 means a person said no. 1 means there was no answer.
   process.exitCode = e instanceof AgentDashRejectedError ? 2 : 1;
 }

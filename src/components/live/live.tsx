@@ -8,6 +8,8 @@ import { LiveCard } from "./card";
 import { SignIn } from "./sign-in";
 
 const EVERY = 3000;
+/** Green is only for approvals. Red is for something that went wrong. */
+const TONE = { approved: "border-ok/40 text-green-300", rejected: "border-line bg-raised text-ink", problem: "border-bad/40 text-red-300" };
 type View = "loading" | "signed-out" | "not-allowed" | "not-set-up" | "ready";
 
 export function Live() {
@@ -15,7 +17,7 @@ export function Live() {
   const [queue, setQueue] = useState<LiveQueue>();
   const [tab, setTab] = useState<"waiting" | "done">("waiting");
   const [stale, setStale] = useState(false);
-  const [message, setMessage] = useState<{ text: string; bad: boolean }>();
+  const [message, setMessage] = useState<{ text: string; tone: keyof typeof TONE }>();
   // Counts down between refreshes. The database still has the last word.
   const [age, setAge] = useState(0);
   const loadedAt = useRef(0);
@@ -68,9 +70,9 @@ export function Live() {
         body: JSON.stringify({ decision, note }),
       });
       const body = await res.json().catch(() => null);
-      setMessage(res.ok ? { text: `${decision === "approved" ? "Approved" : "Rejected"}: ${body.approval.title}`, bad: false } : { text: `${body?.error?.message ?? "Your decision was not saved. Try again"}.`, bad: true });
+      setMessage(res.ok ? { text: `${decision === "approved" ? "Approved" : "Rejected"}: ${body.approval.title}`, tone: decision } : { text: `${body?.error?.message ?? "Your decision was not saved. Try again"}.`, tone: "problem" });
     } catch {
-      setMessage({ text: "We couldn't reach the server, so we don't know if your decision was saved. Check the list before trying again.", bad: true });
+      setMessage({ text: "We couldn't reach the server, so we don't know if your decision was saved. Check the list before trying again.", tone: "problem" });
     }
     await load();
   }
@@ -78,7 +80,7 @@ export function Live() {
   async function signOut() {
     turn.current++;
     const ok = await fetch("/api/live/session", { method: "DELETE" }).then((r) => r.ok, () => false);
-    if (!ok) return setMessage({ text: "You're still signed in. Try signing out again.", bad: true });
+    if (!ok) return setMessage({ text: "You're still signed in. Try signing out again.", tone: "problem" });
     setQueue(undefined);
     setMessage(undefined);
     setView("signed-out");
@@ -113,7 +115,7 @@ export function Live() {
               <Tabs label="Status" value={tab} onChange={setTab} options={[{ value: "waiting", label: "Waiting", count: queue.waiting.length }, { value: "done", label: "Finished", count: queue.done.length }]} />
             </div>
             <div role="status">
-              {message && <p className={`mb-4 rounded-lg border px-4 py-2.5 text-[13px] ${message.bad ? "border-bad/40 text-red-300" : "border-ok/40 text-green-300"}`}>{message.text}</p>}
+              {message && <p className={`mb-4 rounded-lg border px-4 py-2.5 text-[13px] ${TONE[message.tone]}`}>{message.text}</p>}
               {stale && <p className="mb-4 rounded-lg border border-warn/40 px-4 py-2.5 text-[13px] text-warn">We can&apos;t reach the server right now, so this list may be out of date.</p>}
             </div>
             <div className="space-y-4">
