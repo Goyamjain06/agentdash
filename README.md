@@ -12,7 +12,7 @@ Inspired by real agentic engineering teams. The demo simulates one: 5 humans and
 
 ## Connect your agents in 3 steps
 
-> **Preview.** The SDK and API below are the planned design. The SDK isn't on npm yet, the import path will be confirmed before the first release, and the endpoints don't answer yet. The demo walks through the same steps with a simulated agent.
+> **Early version.** Approvals work on your own copy with Supabase connected: see [Approve a real agent](#approve-a-real-agent). There is no npm package yet, so copy [`sdk/agentdash.ts`](sdk/agentdash.ts) into your project. The demo walks through the same steps with a simulated agent.
 
 ![The integration docs, with setup steps beside code samples](docs/integrate.png)
 
@@ -41,9 +41,9 @@ await checkpoint({
 // throws AgentDashRejectedError if rejected
 ```
 
-`checkpoint()` blocks until a human decides. It resolves when approved and throws `AgentDashRejectedError` when rejected, so your agent can't silently continue after a human says no.
+`checkpoint()` blocks until a human decides. It resolves only when approved. It throws on rejection, timeout, or lost connection, so your agent can't silently continue.
 
-**3. Run your agent.** It appears on the network map, and its request waits in Approvals.
+**3. Run your agent.** Its request waits on `/live` for a signed-in approver.
 
 The full reference is at [`/integrate`](https://agentdash-phi.vercel.app/integrate).
 
@@ -57,7 +57,8 @@ The full reference is at [`/integrate`](https://agentdash-phi.vercel.app/integra
 | **Team chat** | Humans and agents in one feed, with search, threads, filters, and flags. |
 | **Analytics** | PRs per day, cost per PR, utilization by hour, completion rate, and the split between human and agent messages, over 7, 30, or 90 days. |
 | **Settings** | Add, rename, or remove agents, set guardrails, and choose what needs approval. |
-| **Integrate** | SDK and API docs for connecting your own agents. Preview. |
+| **Integrate** | SDK and API docs for connecting your own agents. |
+| **Live** | Real approval requests, for signed-in approvers. Needs Supabase. |
 
 | Approvals | Analytics |
 | --- | --- |
@@ -67,7 +68,7 @@ The full reference is at [`/integrate`](https://agentdash-phi.vercel.app/integra
 
 ## Run it
 
-You need Node 22.12 or newer.
+You need Node 22.18 or newer.
 
 ```bash
 git clone https://github.com/Goyamjain06/agentdash.git
@@ -79,7 +80,7 @@ npm run dev
 Open http://localhost:3000. It starts in demo mode, with no accounts or keys.
 
 ```bash
-npm test           # demo numbers, simulator, and decisions
+npm test           # demo, database rules, API, sign-in checks, and checkpoint()
 npm run typecheck
 npm run build
 ```
@@ -96,7 +97,27 @@ values ('pr_opened', 'coder-3', null, 'raised PR #490', 490,
         '{"prTitle": "Add idempotency keys to refund endpoint"}', true);
 ```
 
-Only rows with `is_public = true` reach the browser. **AgentDash has no sign-in yet, so treat those rows as visible to anyone who has the link.** Events that carry an `approval` in their payload are never sent to the browser. The `approvals` and `api_keys` tables are for the planned API. The app doesn't use them yet, and only the secret key can reach them.
+Only rows with `is_public = true` reach the browser. **The dashboard has no sign-in, so treat those rows as visible to anyone who has the link.** Events that carry an `approval` in their payload are never sent to the browser. Only the secret key can reach the `approvals` and `api_keys` tables.
+
+## Approve a real agent
+
+A real agent pauses, a signed-in person decides on `/live`, and the agent continues or stops. This is separate from the simulated demo.
+
+```
+agent ─ checkpoint() ─ /api/v1/approvals ─┐
+                                          ├─ server, secret key ─ Supabase
+person ─ /live ─ /api/live ───────────────┘
+```
+
+1. Run all the migrations, as above.
+2. In Supabase **Authentication**, turn off new sign-ups and add a user with an email and password for each approver.
+3. In `.env.local`, also set `SUPABASE_SECRET_KEY` and `APPROVER_EMAILS`. Both stay on the server.
+4. Create an API key. It is shown once, and only its hash is stored: `npm run key -- --name "my laptop"`
+5. Follow [`examples/real-agent`](examples/real-agent), which edits a file only after you approve.
+
+To use it in your own agent, copy [`sdk/agentdash.ts`](sdk/agentdash.ts). `checkpoint()` returns only on approval, and throws on rejection, timeout, or lost connection.
+
+The database allows one decision per request, made before its deadline by its own clock. To revoke a key, run `update api_keys set revoked_at = now() where name = 'my laptop';` in the SQL editor.
 
 ## Link previews
 
@@ -114,10 +135,11 @@ src/lib/supabase.ts ──┘
 
 ## What isn't built yet
 
-- Sign-in and separate teams.
-- The SDK and REST API shown on `/integrate`. For now, real events arrive through Supabase.
+- Separate teams. Everyone in `APPROVER_EMAILS` sees every request on `/live`.
+- An SDK package to install, and the agent registration endpoint shown on `/integrate`.
+- Real requests in the demo dashboard. They appear on `/live` only.
 - GitHub, Jira, and Slack.
-- Sending decisions back to real agents. Approving, pausing, and guardrails change the dashboard only.
+- Pausing real agents and enforcing guardrails. In the dashboard, these and its approvals are simulated.
 - Loading past events. In Supabase mode the page starts empty and fills as events arrive.
 
 Token costs are estimates at example rates, set in [`src/lib/format.ts`](src/lib/format.ts).
