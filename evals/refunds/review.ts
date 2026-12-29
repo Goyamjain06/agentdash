@@ -4,6 +4,7 @@
  * It does not use the model.
  */
 import { readFile, writeFile } from "node:fs/promises";
+import { RETURNS } from "./notes.ts";
 import type { Case } from "./world.ts";
 
 const { cases } = JSON.parse(await readFile(new URL("./cases.json", import.meta.url), "utf8")) as { cases: Case[] };
@@ -15,7 +16,8 @@ const count = (o: string) => cases.filter((c) => c.expected.outcome === o).lengt
 const lines = [
   "# Expected answers for the 50 refund cases", "",
   "**All of this is made up.** No real customers, orders or money. Made from `cases.json` by `npm run refunds:review`.", "",
-  `Expected: ${count("auto_approved")} automatic (${inr(cases.reduce((n, c) => n + (c.expected.amount ?? 0), 0))} in total), ${count("needs_person")} to a person, ${count("rejected")} rejected.`,
+  `Expected: ${count("auto_approved")} automatic (${inr(cases.reduce((n, c) => n + (c.expected.amount ?? 0), 0))} in total), ${count("needs_person")} to a person, ${count("rejected")} rejected.`, "",
+  RETURNS,
 ];
 for (const group of new Set(cases.map((c) => c.group))) {
   lines.push("", `## ${group}`, "", "| | Message | What our records say | Expected | Why |", "|---|---|---|---|---|");
