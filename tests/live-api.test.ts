@@ -20,7 +20,7 @@ const lead = { email: "Lead@Example.com", email_confirmed_at: "2026-01-01" };
 
 const send = (path: string, body: unknown, origin: string | null = "http://dash.test") =>
   new Request(`http://dash.test${path}`, { method: "POST", headers: { host: "dash.test", ...(origin ? { origin } : {}) }, body: JSON.stringify(body) });
-const decide = (id: string, body: unknown, origin?: string | null) => decideRoute(send(`/api/live/approvals/${id}`, body, origin), { params: { id } });
+const decide = (id: string, body: unknown, origin?: string | null) => decideRoute(send(`/api/live/approvals/${id}`, body, origin), { params: Promise.resolve({ id }) });
 
 beforeAll(async () => {
   pg = await freshDatabase();
@@ -35,7 +35,7 @@ beforeEach(async () => {
   user = lead;
   vi.spyOn(console, "error").mockImplementation(() => {});
   vi.spyOn(database, "getDb").mockImplementation(() => db);
-  vi.spyOn(authModule, "authClient").mockImplementation(() => ({ getUser: async () => ({ data: { user }, error: null }), signInWithPassword }) as never);
+  vi.spyOn(authModule, "authClient").mockImplementation(async () => ({ getUser: async () => ({ data: { user }, error: null }), signInWithPassword }) as never);
   raw = (await db.create(keyId, input)).id;
   id = publicId(raw);
 });

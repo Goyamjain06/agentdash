@@ -28,7 +28,7 @@ export function getDb(): Db | null {
   if (!url || !secret) return null;
   const sb = createClient(url, secret, {
     auth: { persistSession: false, autoRefreshToken: false },
-    // Next 14 can cache fetches. A cached "pending" or a cached key check would be wrong.
+    // Never cached, whatever Next's default is. A cached "pending" or a cached key check would be wrong.
     global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }) },
   });
   const check = <T>({ data, error }: { data: T; error: { code: string; message: string } | null }) => {

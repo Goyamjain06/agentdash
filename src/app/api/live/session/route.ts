@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export const POST = (req: Request) =>
   guarded(async () => {
     if (!sameSite(req)) return wrongSite();
-    const auth = authClient();
+    const auth = await authClient();
     if (!auth) return notSetUp();
     const read = await readJson(req, 4096);
     if ("response" in read) return read.response;
@@ -25,6 +25,6 @@ export const DELETE = (req: Request) =>
   guarded(async () => {
     if (!sameSite(req)) return wrongSite();
     // Only this browser. Other devices stay signed in.
-    await authClient()?.signOut({ scope: "local" });
+    await (await authClient())?.signOut({ scope: "local" });
     return json({ ok: true });
   });

@@ -6,7 +6,7 @@ import { fail, json, readJson } from "@/lib/server/http";
 export const dynamic = "force-dynamic";
 
 /** Approve or reject. Who decided comes from the session, never from the request. */
-export const POST = async (req: Request, { params }: { params: { id: string } }) => {
+export const POST = async (req: Request, { params }: { params: Promise<{ id: string }> }) => {
   if (!sameSite(req)) return wrongSite();
   return withApprover(async (db, email) => {
     const read = await readJson(req, 16 * 1024);
@@ -16,7 +16,7 @@ export const POST = async (req: Request, { params }: { params: { id: string } })
     if (note !== undefined && (typeof note !== "string" || note.length > 1000 || note.includes("\0"))) {
       return fail(422, "invalid_field", "note must be text of up to 1000 characters");
     }
-    const id = databaseId(params.id);
+    const id = databaseId((await params).id);
     if (!id) return fail(404, "not_found", "No approval has that ID");
 
     const result = await db.decide(id, decision, email, note?.trim() || null);

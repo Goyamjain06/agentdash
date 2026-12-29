@@ -146,6 +146,6 @@ Token costs are estimates at example rates, set in [`src/lib/format.ts`](src/lib
 
 ## Built with
 
-Next.js 14, TypeScript, Tailwind CSS, Framer Motion, React Flow, Recharts, Supabase, Zustand, and Lucide icons.
+Next.js 16, React 19, TypeScript, Tailwind CSS, Framer Motion, React Flow, Recharts, Supabase, Zustand, and Lucide icons.
 
 The OpenAI, Anthropic, AutoGen, and LangChain names and logos belong to their owners. AgentDash is not affiliated with them. The AutoGen logo comes from [microsoft/autogen](https://github.com/microsoft/autogen) under CC BY 4.0, recolored.

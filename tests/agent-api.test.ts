@@ -16,7 +16,7 @@ const good = { agent: "payments-coder", title: "Extend session lifetime", risk: 
 const post = (body: unknown, key: string | null = mine, raw?: string) =>
   POST(new Request("http://test/api/v1/approvals", { method: "POST", headers: key ? { authorization: `Bearer ${key}` } : {}, body: raw ?? JSON.stringify(body) }));
 const get = (id: string, key: string | null = mine) =>
-  GET(new Request(`http://test/api/v1/approvals/${id}`, { headers: key ? { authorization: `Bearer ${key}` } : {} }), { params: { id } });
+  GET(new Request(`http://test/api/v1/approvals/${id}`, { headers: key ? { authorization: `Bearer ${key}` } : {} }), { params: Promise.resolve({ id }) });
 
 beforeAll(async () => {
   pg = await freshDatabase();

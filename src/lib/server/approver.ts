@@ -26,7 +26,7 @@ export const wrongSite = () => fail(403, "wrong_site", "This request didn't come
 export const withApprover = (run: (db: Db, email: string) => Promise<Response>) =>
   guarded(async () => {
     const db = getDb();
-    const auth = authClient();
+    const auth = await authClient();
     if (!db || !auth) return notSetUp();
     // getUser asks Supabase. Reading the cookie alone would trust something the visitor can edit.
     const { data } = await auth.getUser();

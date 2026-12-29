@@ -1,7 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
-  // Not used here, and the source of several open advisories in Next 14.
+  // Otherwise a stray lockfile in a parent folder makes Next treat that folder as the project.
+  turbopack: { root: import.meta.dirname },
+  // Not needed here, and it keeps the image optimizer closed.
   images: { unoptimized: true },
   async headers() {
     return [

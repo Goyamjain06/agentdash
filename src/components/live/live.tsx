@@ -47,6 +47,8 @@ export function Live() {
     }
   }, []);
 
+  // The rule can't see that load() only sets state after the server has answered.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => void load(), [load]);
   useEffect(() => {
     if (view !== "ready") return;

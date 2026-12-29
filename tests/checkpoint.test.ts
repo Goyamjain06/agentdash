@@ -30,7 +30,7 @@ describe("checkpoint() with the real API", () => {
       const parts: Buffer[] = [];
       for await (const p of req) parts.push(p as Buffer);
       const r = new Request(`http://x${req.url}`, { method: req.method, headers: req.headers as Record<string, string>, body: parts.length ? Buffer.concat(parts) : undefined });
-      const out = req.method === "POST" ? await POST(r) : await GET(r, { params: { id: req.url!.split("/").pop()! } });
+      const out = req.method === "POST" ? await POST(r) : await GET(r, { params: Promise.resolve({ id: req.url!.split("/").pop()! }) });
       res.writeHead(out.status, Object.fromEntries(out.headers)).end(await out.text());
     }).listen(0, "127.0.0.1");
     await new Promise((done) => server.once("listening", done));
