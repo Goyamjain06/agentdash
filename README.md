@@ -86,9 +86,9 @@ npm run build
 
 ## Connect Supabase (optional)
 
-1. Create a Supabase project and run [the migration](supabase/migrations/20261228000100_init.sql) in its SQL editor.
-2. Copy `.env.example` to `.env.local` and fill in the project URL and anon key. The early-access form now saves to `waitlist`.
-3. To replace the simulator with your own events, set `NEXT_PUBLIC_DATA_SOURCE=supabase` and insert rows from your backend with the service role key:
+1. Create a Supabase project and run the files in [`supabase/migrations`](supabase/migrations) in its SQL editor, oldest first. They grant each role only what it needs, so you can leave automatic API grants off.
+2. Copy `.env.example` to `.env.local` and fill in the project URL and publishable key, both from the **Connect** dialog. Never put the secret key in a `NEXT_PUBLIC_` variable. The early-access form now saves to `waitlist`.
+3. To replace the simulator with your own events, set `NEXT_PUBLIC_DATA_SOURCE=supabase` and insert rows from your backend with the secret key:
 
 ```sql
 insert into agent_events (kind, actor_id, target_id, body, pr, payload, is_public)
@@ -96,7 +96,7 @@ values ('pr_opened', 'coder-3', null, 'raised PR #490', 490,
         '{"prTitle": "Add idempotency keys to refund endpoint"}', true);
 ```
 
-Only rows with `is_public = true` reach the browser. **AgentDash has no sign-in yet, so treat those rows as visible to anyone who has the link.**
+Only rows with `is_public = true` reach the browser. **AgentDash has no sign-in yet, so treat those rows as visible to anyone who has the link.** Events that carry an `approval` in their payload are never sent to the browser. The `approvals` and `api_keys` tables are for the planned API. The app doesn't use them yet, and only the secret key can reach them.
 
 ## Link previews
 
