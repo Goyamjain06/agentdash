@@ -3,7 +3,7 @@ import clsx from "clsx";
 import { BarChart3, Code2, LayoutDashboard, MessagesSquare, Settings, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { TEAM } from "@/lib/seed";
 import { LIVE, activeCount, pendingCount, useStore } from "@/lib/store";
 import { Logo } from "../ui/logo";
@@ -64,20 +64,25 @@ function Nav({ mobile }: { mobile?: boolean }) {
 }
 
 const HIDE_BANNER = "agentdash.banner.v1";
+const never = () => () => {};
+function bannerHidden() {
+  try {
+    return !!localStorage.getItem(HIDE_BANNER);
+  } catch {
+    // Storage can be blocked. The banner then comes back on the next visit.
+    return false;
+  }
+}
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const active = useStore(activeCount);
   const setConnecting = useStore((s) => s.setConnecting);
-  const [banner, setBanner] = useState(!LIVE);
-  useEffect(() => {
-    try {
-      if (localStorage.getItem(HIDE_BANNER)) setBanner(false);
-    } catch {
-      // Storage can be blocked. The banner then comes back on the next visit.
-    }
-  }, []);
+  const [closed, setClosed] = useState(false);
+  // The server can't see storage, so its page always has the banner.
+  const hidden = useSyncExternalStore(never, bannerHidden, () => false);
+  const banner = !LIVE && !hidden && !closed;
   const dismiss = () => {
-    setBanner(false);
+    setClosed(true);
     try {
       localStorage.setItem(HIDE_BANNER, "1");
     } catch {}

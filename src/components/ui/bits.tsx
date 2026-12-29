@@ -35,7 +35,6 @@ export function Counter({ value }: { value: number }) {
   const [shown, setShown] = useState(value);
   useEffect(() => {
     if (reduce) {
-      setShown(value);
       from.current = value;
       return;
     }
@@ -49,7 +48,7 @@ export function Counter({ value }: { value: number }) {
     });
     return () => run.stop();
   }, [value, reduce]);
-  return <span className="tabular-nums">{number(shown)}</span>;
+  return <span className="tabular-nums">{number(reduce ? value : shown)}</span>;
 }
 
 export function Tabs<T extends string>({

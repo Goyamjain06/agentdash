@@ -1,4 +1,4 @@
-/** The planned SDK and API, in one place so the docs, settings and setup steps agree. */
+/** The SDK and API, in one place so the docs, settings and setup steps agree. */
 
 /*
  * The import is a local path on purpose. "agentdash" and the "@agentdash" scope on npm belong
@@ -65,6 +65,8 @@ export interface Endpoint {
   params: Param[];
   returns: string;
   status: string;
+  /** Designed, but doesn't answer yet. */
+  planned?: boolean;
   request: string;
   response: string;
 }
@@ -75,24 +77,31 @@ export const ENDPOINTS: Endpoint[] = [
     method: "POST",
     path: "/api/v1/approvals",
     title: "Create an approval request",
-    text: "Puts a change in the approval queue and marks the agent as blocked.",
+    text: "Asks a person to decide. The request appears on /live.",
     paramsTitle: "Body",
     params: [
       { name: "agent", type: "string", required: true, text: "The agent asking for a decision. The SDK sends AGENTDASH_AGENT." },
       { name: "title", type: "string", required: true, text: "The change in a few words. Reviewers read this first." },
-      { name: "risk", type: "enum", required: true, text: "low, medium, high, or critical. Sets how long the decision may wait." },
+      { name: "risk", type: "enum", required: true, text: "low, medium, high, or critical. High and critical ask the approver to confirm." },
       { name: "category", type: "enum", required: true, text: "code, security, architecture, or external." },
       { name: "reason", type: "string", required: true, text: "Why this needs a person." },
       { name: "file", type: "string", text: "The main file that changes." },
-      { name: "diff", type: "string", text: "A unified diff, shown under the reason." },
+      { name: "diff", type: "string", text: "A unified diff, shown under the reason. Up to 200,000 characters." },
+      { name: "timeoutSeconds", type: "integer", text: "How long a person has to decide, from 10 to 86400. The default is 900." },
     ],
     returns: "Returns the approvalId to poll with.",
     status: "201 Created",
     request: CURL,
     response: `{
-  "approvalId": "apr_8Kd2mQ",
+  "approvalId": "apr_3f1c9a7e5b2d4c8096e1a4d7b0c3f652",
   "status": "pending",
-  "createdAt": "2026-12-28T14:20:57Z"
+  "decision": null,
+  "approvedBy": null,
+  "decidedBy": null,
+  "decidedAt": null,
+  "note": null,
+  "createdAt": "2026-12-28T14:20:57Z",
+  "expiresAt": "2026-12-28T14:35:57Z"
 }`,
   },
   {
@@ -100,19 +109,23 @@ export const ENDPOINTS: Endpoint[] = [
     method: "GET",
     path: "/api/v1/approvals/:id",
     title: "Get the decision",
-    text: "Polls for the human decision. checkpoint() does this for you, and throws if the answer is no.",
+    text: "Polls for the human decision. checkpoint() does this for you, and throws unless the answer is yes. A key can only read approvals it created.",
     paramsTitle: "Path",
     params: [{ name: "id", type: "string", required: true, text: "The approvalId from the create call." }],
-    returns: "status stays pending, and decision stays null, until someone decides.",
+    returns: "status is pending until someone decides, then decided. If no one does in time, it becomes expired and decision stays null. approvedBy is only set for an approval.",
     status: "200 OK",
-    request: `curl "$AGENTDASH_URL/api/v1/approvals/apr_8Kd2mQ" \\
+    request: `curl "$AGENTDASH_URL/api/v1/approvals/apr_3f1c9a7e5b2d4c8096e1a4d7b0c3f652" \\
   -H "Authorization: Bearer $AGENTDASH_API_KEY"`,
     response: `{
-  "approvalId": "apr_8Kd2mQ",
+  "approvalId": "apr_3f1c9a7e5b2d4c8096e1a4d7b0c3f652",
   "status": "decided",
   "decision": "approved",
   "approvedBy": "sarah@team.com",
-  "decidedAt": "2026-12-28T14:23:10Z"
+  "decidedBy": "sarah@team.com",
+  "decidedAt": "2026-12-28T14:23:10Z",
+  "note": null,
+  "createdAt": "2026-12-28T14:20:57Z",
+  "expiresAt": "2026-12-28T14:35:57Z"
 }`,
   },
   {
@@ -120,7 +133,8 @@ export const ENDPOINTS: Endpoint[] = [
     method: "POST",
     path: "/api/v1/agents/register",
     title: "Register an agent",
-    text: "Adds an agent to the network map. checkpoint() does this the first time it runs. Calling it again with the same name updates the agent.",
+    planned: true,
+    text: "Will add an agent to the network map. Calling it again with the same name updates the agent.",
     paramsTitle: "Body",
     params: [
       { name: "agent", type: "string", required: true, text: "The agent's name, the same as AGENTDASH_AGENT. People can change how it shows in Settings." },

@@ -15,7 +15,7 @@ import {
 } from "@xyflow/react";
 import clsx from "clsx";
 import { useReducedMotion } from "framer-motion";
-import { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { memo, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { SIZE, layout, layoutRows } from "@/lib/layout";
 import { STATUS, TYPE } from "@/lib/meta";
 import { HUMANS } from "@/lib/seed";
@@ -168,17 +168,17 @@ export default function Network() {
   // On phones a swipe scrolls the page until someone zooms in. Then it moves the map.
   const [zoomed, setZoomed] = useState(false);
   const fitted = useRef(1);
-  const refit = useCallback(async () => {
-    if (!flow) return;
-    await flow.fitView(fit);
-    fitted.current = flow.getZoom();
-    setZoomed(false);
-  }, [flow, fit]);
   useEffect(() => {
+    if (!flow) return;
+    const refit = async () => {
+      await flow.fitView(fit);
+      fitted.current = flow.getZoom();
+      setZoomed(false);
+    };
     void refit();
     addEventListener("resize", refit);
     return () => removeEventListener("resize", refit);
-  }, [refit, order]);
+  }, [flow, fit, order]);
 
   return (
     <ReactFlow

@@ -56,6 +56,7 @@ function EndpointRow({ e }: { e: Endpoint }) {
         <Method method={e.method} />
         <code className="min-w-0 break-all font-mono text-[13px] text-ink">{e.path}</code>
       </p>
+      {e.planned && <p className="mb-3 text-sm text-warn">Planned. This endpoint doesn&apos;t answer yet.</p>}
       <p>{e.text}</p>
       <h3 className="mt-6 text-[13px] font-medium text-ink">{e.paramsTitle}</h3>
       <dl className="mt-2 divide-y divide-line border-y border-line">
@@ -76,9 +77,12 @@ function EndpointRow({ e }: { e: Endpoint }) {
 }
 
 const ERRORS = [
-  ["401", "The API key is missing or wrong."],
-  ["404", "No approval or agent has that ID."],
+  ["400", "The body isn't valid JSON."],
+  ["401", "The API key is missing, wrong, or revoked."],
+  ["404", "No approval made with this key has that ID."],
+  ["413", "The body is too large."],
   ["422", "A field is missing or has the wrong type. The message names it."],
+  ["503", "The server isn't set up, or can't reach its database. Nothing was approved."],
 ];
 
 export default function IntegratePage() {
@@ -111,7 +115,7 @@ export default function IntegratePage() {
               Add one call before a risky change. Your agent stops, a person sees the diff and the reason, and the agent only carries on if they approve.
             </p>
             <p role="note" className="mt-6 max-w-2xl rounded-xl border border-warn/30 bg-warn/[0.07] px-4 py-3 text-sm text-[#E8D3A8]">
-              <strong className="font-semibold">Preview.</strong> The SDK and API aren&apos;t released yet, so the package can&apos;t be installed and these endpoints don&apos;t answer. This page shows the planned design.
+              <strong className="font-semibold">Early version.</strong> Approvals work on your own copy of AgentDash with Supabase connected. The dashboard on this site is a simulated demo, and there is no package to install yet. Registering agents is still planned.
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
               <StartLink>Try the setup in the demo</StartLink>
@@ -122,15 +126,15 @@ export default function IntegratePage() {
           <Row id="setup" title="Set up" code={<CodeBlock title=".env" code={ENV} />}>
             <p>Give your agent its key, your AgentDash address, and a name. <Mono>checkpoint()</Mono> reads them from the environment, so there is no client to create.</p>
             <p className="mt-3">Keep the key on the server. Anyone who has it can ask for approvals as your agents.</p>
-            <p className="mt-3">The package name and import path will be confirmed before the first release. Until then the samples use <Mono>./agentdash</Mono> as a stand-in.</p>
+            <p className="mt-3">There is no package yet. Copy <Mono>sdk/agentdash.ts</Mono> from the <a href="https://github.com/Goyamjain06/agentdash" className="text-primary-soft hover:underline">repository</a> into your project. It is one file with no dependencies.</p>
           </Row>
 
           <Row id="checkpoint" title="Ask for approval" code={<CodeBlock title="agent.ts" code={CHECKPOINT} />}>
             <p>
-              <Mono>checkpoint()</Mono> blocks until a human decides. It resolves when approved and throws <Mono>AgentDashRejectedError</Mono> when rejected, so your agent can&apos;t silently continue after a human says no.
+              <Mono>checkpoint()</Mono> blocks until a human decides. It resolves only when approved. It throws <Mono>AgentDashRejectedError</Mono> when rejected, <Mono>AgentDashTimeoutError</Mono> when no one decides in time, and <Mono>AgentDashNetworkError</Mono> when it can&apos;t reach AgentDash, so your agent can&apos;t silently continue.
             </p>
             <p className="mt-3">
-              Call it before the change is made. The request shows up in <Link href="/approvals" className="text-primary-soft hover:underline">Approvals</Link>, and the agent turns red on the network map.
+              Call it before the change is made. The request shows up on <Link href="/live" className="text-primary-soft hover:underline">/live</Link>, where a signed-in approver decides. The demo pages don&apos;t show real requests.
             </p>
           </Row>
 

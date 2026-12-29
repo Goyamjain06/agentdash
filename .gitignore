@@ -7,3 +7,6 @@ out
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store
+
+# Written by examples/real-agent when it runs
+examples/real-agent/sandbox/
