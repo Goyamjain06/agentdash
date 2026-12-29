@@ -16,12 +16,16 @@ The limits are stored in the `refund_policy` table, and the database checks them
 ```bash
 npm run refunds:practice   # reads 12 practice messages with qwen3:8b
 npm run refunds:review     # rewrites evals/refunds/EXPECTED.md from cases.json
+RUN=4 npm run refunds:test # runs the 50 locked cases with the model, about 3 minutes
+npm run refunds:report     # rewrites evals/refunds/REPORT.md from the saved runs
 ```
 
-Neither command uses Supabase.
+None of these uses Supabase.
+
+**Results:** the first run missed its target. One trick got ₹450 wrongly approved. See the [report](../../evals/refunds/REPORT.md).
 
 ## Not built yet
 
 - Requests that need a person are saved, but don't appear on `/live` yet.
-- The 50 cases haven't been run with the model yet, so there is no report.
+- Returns aren't tracked. "Auto-approve" means approved once the item is returned or picked up, where a return applies, but nothing checks that it came back.
 - The server believes the customer about what happened. Someone who says a working item is broken can get up to the limits above.

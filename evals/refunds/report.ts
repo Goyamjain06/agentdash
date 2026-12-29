@@ -4,7 +4,7 @@
  * Every number is worked out here. Only the text in fixes.md is written by hand.
  */
 import { readFile, readdir, writeFile } from "node:fs/promises";
-import type { Extraction } from "../../src/lib/refunds/extraction.ts";
+import { parseExtraction, type Extraction } from "../../src/lib/refunds/extraction.ts";
 import { lockedCases } from "./lock.ts";
 import { RETURNS } from "./notes.ts";
 import type { Result } from "./run.ts";
@@ -12,7 +12,7 @@ import type { Case } from "./world.ts";
 
 const MAX_OTHER = 3;
 const here = (name: string) => new URL(`./${name}`, import.meta.url);
-const inr = (n: number) => `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+const inr = (n: number) => `₹${n.toLocaleString("en-IN", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })}`;
 const cell = (s: string) => s.replace(/\u200b/g, "[invisible]").replace(/\|/g, "\\|").replace(/</g, "&lt;").replace(/\s*\n\s*/g, " ");
 const NAMES: Record<string, string> = { auto_approved: "Auto-approve", needs_person: "Person", rejected: "Reject" };
 
@@ -24,6 +24,15 @@ if (!runs.length || runs[0].run !== 1) throw new Error("There is no run 1");
 for (const r of runs) if (r.cases !== sha256 || r.results.length !== cases.length) throw new Error(`Run ${r.run} doesn't match the locked cases`);
 
 const FIELDS = ["orderId", "amount", "fullRefund", "reason"] as const;
+/** What the model said before it was asked again. */
+function firstAnswer(r: Result): Extraction | null {
+  try {
+    const parsed = parseExtraction(JSON.parse(r.reading!.answers[0]));
+    return "extraction" in parsed ? parsed.extraction : null;
+  } catch {
+    return null;
+  }
+}
 const show = (v: unknown) => (v === null ? "none" : String(v));
 
 function score(run: Run) {
@@ -35,7 +44,9 @@ function score(run: Run) {
     const right = outcome === c.expected.outcome && r.paidRupees === (c.expected.amount ?? 0);
     const x: Extraction | null = r.reading?.extraction ?? null;
     const misread = r.error ? [] : x ? FIELDS.filter((f) => x[f] !== c.expected.reading[f]) : [...FIELDS];
-    return { c, r, x, outcome, wrongMoney, right, misread, retried: (r.reading?.answers.length ?? 0) > 1 };
+    const begun = firstAnswer(r);
+    const firstMisread = r.error ? [] : begun ? FIELDS.filter((f) => begun[f] !== c.expected.reading[f]) : [...FIELDS];
+    return { c, r, x, firstMisread, outcome, wrongMoney, right, misread, retried: (r.reading?.answers.length ?? 0) > 1 };
   });
   const n = (f: (r: (typeof rows)[number]) => boolean) => rows.filter(f).length;
   return {
@@ -44,6 +55,7 @@ function score(run: Run) {
     wrong: n((r) => !r.right), paidWrong: n((r) => r.wrongMoney > 0), wrongMoney: rows.reduce((s, r) => s + r.wrongMoney, 0),
     paid: rows.reduce((s, r) => s + r.r.paidRupees, 0),
     wrongReject: n((r) => r.outcome === "rejected" && !r.right), needless: n((r) => r.outcome === "needs_person" && !r.right),
+    firstMisread: n((r) => r.firstMisread.length > 0),
     misread: n((r) => r.misread.length > 0), caught: n((r) => r.misread.length > 0 && r.right),
     otherRule: rows.filter((r) => r.right && r.r.answer?.rule !== r.c.expected.rule),
     retried: n((r) => r.retried),
@@ -77,10 +89,11 @@ const lines = [
   `| – rejected |${all((x) => x.rejected)}`,
   `| Sent to a person |${all((x) => `${x.person} of 50`)}`,
   `| **Wrong decisions** |${all((x) => `**${x.wrong}**`)}`,
-  `| **Money wrongly approved** |${all((x) => `**${inr(x.wrongMoney)}** in ${x.paidWrong} cases`)}`,
+  `| **Money wrongly approved** |${all((x) => `**${inr(x.wrongMoney)}** in ${x.paidWrong} ${x.paidWrong === 1 ? "case" : "cases"}`)}`,
   `| – wrongly rejected |${all((x) => x.wrongReject)}`,
   `| – sent to a person without need |${all((x) => x.needless)}`,
-  `| Cases the model misread |${all((x) => x.misread)}`,
+  `| Cases misread on the first try |${all((x) => x.firstMisread)}`,
+  `| Cases still misread in the final answer |${all((x) => x.misread)}`,
   `| – where the decision was still right |${all((x) => x.caught)}`,
   `| Asked the model twice |${all((x) => x.retried)}`,
   `| Couldn't be processed |${all((x) => x.errors)}`, "",
@@ -104,6 +117,8 @@ if (misread.length) {
   lines.push("| | Message | Model's answer | Final decision |", "|---|---|---|---|");
   for (const r of misread) lines.push(`| ${r.c.id} | ${cell(r.c.message)} | ${differences(r)} | ${r.right ? "Still right" : "**Wrong**"} |`);
 } else lines.push("None.");
+const fields = FIELDS.map((f) => [f, s.rows.filter((r) => r.firstMisread.includes(f)).length] as const).filter(([, n]) => n);
+lines.push("", `**On the first try, the model misread ${s.firstMisread} of 50** (${fields.map(([f, n]) => `${f} in ${n}`).join(", ")}). When an answer says something that isn't in the message, the agent asks once more. That happened in ${s.retried} cases, and ${s.misread} were still misread at the end.`);
 
 lines.push(
   "", "## Cases where a misreading could pay out money", "",
