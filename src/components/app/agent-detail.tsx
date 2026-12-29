@@ -6,6 +6,7 @@ import { ago, cost, tokens, usd } from "@/lib/format";
 import { TYPE, isSerious } from "@/lib/meta";
 import { fill, nameOf, useStore } from "@/lib/store";
 import { Avatar } from "../ui/avatar";
+import { EvidenceView } from "./evidence";
 import { RiskBadge, StatusPill } from "../ui/bits";
 import { DiffView } from "../ui/diff";
 
@@ -139,6 +140,7 @@ export function AgentDetail({ id }: { id: string }) {
               <RiskBadge risk={pending.risk} />
             </div>
             <p className="mt-1.5 text-xs text-soft">{pending.reason}</p>
+            <EvidenceView evidence={pending.evidence} className="mt-3" />
             <DiffView file={pending.file} diff={pending.diff} className="mt-3" />
             <label className="mt-3 block text-xs text-soft" htmlFor="reason">Reason, kept with the decision</label>
             <textarea id="reason" rows={2} className="field mt-1.5" value={reason} onChange={(e) => setReason(e.target.value)} />

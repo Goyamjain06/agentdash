@@ -87,6 +87,14 @@ export const APPROVALS: ApprovalDraft[] = [
     category: "code",
     risk: "medium",
     reason: "Turning off tests on a payment path needs a person to agree. The agent could not find the cause after three attempts.",
+    evidence: {
+      checks: [
+        { name: "Payout suite", passed: 64, failed: 0 },
+        { name: "Refund suite, run 12 times", passed: 11, failed: 1, note: "partial-refund failed once in 12 runs, on a rounding check." },
+      ],
+      review: { approve: false, text: "continue-on-error hides every refund failure, not only the flaky one." },
+      lead: { approve: false, text: "Skip the one test and open a ticket. Keep the rest of the suite blocking." },
+    },
     file: "ci/checkout.yml",
     diff: d(`
   - name: Refund suite
@@ -101,6 +109,15 @@ export const APPROVALS: ApprovalDraft[] = [
     category: "security",
     risk: "critical",
     reason: "Changes how long a stolen session stays valid. Anything under auth/ always needs human review.",
+    evidence: {
+      checks: [
+        { name: "Session unit tests", passed: 38, failed: 0 },
+        { name: "Session security tests", passed: 9, failed: 2, note: "A copied session cookie still worked after its owner signed out." },
+        { name: "Type check and lint", passed: 2, failed: 0 },
+      ],
+      review: { approve: false, text: "The task asked for longer sessions. This also turns off rotation, which is what stops a stolen session." },
+      lead: { approve: true, text: "Merchants are signed out twice a day, and it's their top complaint this month. Rotation can follow next sprint." },
+    },
     file: "services/auth/session.ts",
     diff: d(`
   export const session = {
@@ -116,6 +133,14 @@ export const APPROVALS: ApprovalDraft[] = [
     category: "external",
     risk: "high",
     reason: "Sends customer data to a vendor that is not on the approved list, at about $40 a day.",
+    evidence: {
+      checks: [
+        { name: "Address tests", passed: 27, failed: 0, note: "Match rate rises from 91 to 98 percent." },
+        { name: "Data policy check", passed: 5, failed: 1, note: "The vendor has no signed data agreement." },
+      ],
+      review: { approve: false, text: "It sends the full address. Postcode and country would fix about 80 percent of failures." },
+      lead: { approve: false, text: "Send postcode and country only, then ask again once the vendor is approved." },
+    },
     file: "services/payouts/address.ts",
     diff: d(`
   export async function normalise(address: Address) {
@@ -132,6 +157,15 @@ export const APPROVALS: ApprovalDraft[] = [
     category: "external",
     risk: "low",
     reason: "Publishes text outside the company. The content looks routine.",
+    evidence: {
+      checks: [
+        { name: "Changelog build", passed: 12, failed: 0 },
+        { name: "Link check", passed: 18, failed: 0 },
+        { name: "Internal name check", passed: 1, failed: 0, note: "No customer or project names found." },
+      ],
+      review: { approve: true, text: "Matches the merged PRs for 2.4. No internal details." },
+      lead: { approve: true, text: "Routine. This is the same process as 2.3." },
+    },
     file: "scripts/changelog.ts",
     diff: d(`
   const notes = await draft("2.4");
@@ -143,6 +177,14 @@ export const APPROVALS: ApprovalDraft[] = [
     category: "security",
     risk: "low",
     reason: "Both packages run in tests only and never ship. Any dependency change still needs a person.",
+    evidence: {
+      checks: [
+        { name: "Full test suite", passed: 412, failed: 0 },
+        { name: "Dependency audit", passed: 2, failed: 0, note: "No known issues in either version." },
+      ],
+      review: { approve: true, text: "Patch releases only. Neither package is in the production bundle." },
+      lead: { approve: true, text: "Safe to take, and it clears two warnings in CI." },
+    },
     file: "package.json",
     diff: d(`
     "devDependencies": {
@@ -157,6 +199,14 @@ export const APPROVALS: ApprovalDraft[] = [
     category: "architecture",
     risk: "high",
     reason: "Adds a new service and a network hop to every payment. This is hard to undo once other teams depend on it.",
+    evidence: {
+      checks: [
+        { name: "Ledger contract tests", passed: 56, failed: 0 },
+        { name: "Payment latency test", passed: 3, failed: 1, note: "p95 rose from 120ms to 164ms. The limit is 150ms." },
+      ],
+      review: { approve: false, text: "There is no fallback if the new service is down, so every payment would fail." },
+      lead: { approve: false, text: "Right direction, wrong week. Bring it back with a fallback and a rollout plan." },
+    },
     file: "services/ledger/client.ts",
     diff: d(`
 - import { postEntry } from "@/lib/ledger";
@@ -174,6 +224,14 @@ export const APPROVALS: ApprovalDraft[] = [
     category: "code",
     risk: "high",
     reason: "Rewrites production rows in place. The agent estimates 14 minutes of elevated load.",
+    evidence: {
+      checks: [
+        { name: "Run on last night's snapshot", passed: 3, failed: 0, note: "2,104,332 rows updated in 13m 48s." },
+        { name: "Rollback test", passed: 1, failed: 1, note: "Rolling back doesn't restore the old null values." },
+      ],
+      review: { approve: false, text: "Update in batches of 10,000 and save the row IDs, so it can be undone." },
+      lead: { approve: false, text: "Agree with the review. The export that needs this isn't due until next week." },
+    },
     file: "migrations/0042_ledger_currency.sql",
     diff: d(`
 + update ledger_entries
@@ -190,6 +248,15 @@ export const APPROVALS: ApprovalDraft[] = [
     category: "security",
     risk: "medium",
     reason: "A major version bump in an auth dependency. The changelog lists two breaking changes.",
+    evidence: {
+      checks: [
+        { name: "Auth unit tests", passed: 71, failed: 0 },
+        { name: "Sign-in tests, 3 browsers", passed: 24, failed: 0 },
+        { name: "Tokens from the old version", passed: 6, failed: 0, note: "Existing sessions keep working." },
+      ],
+      review: { approve: true, text: "Both breaking changes are in functions we don't call." },
+      lead: { approve: true, text: "The old version stops getting security fixes in March." },
+    },
     file: "package.json",
     diff: d(`
     "dependencies": {
@@ -197,5 +264,72 @@ export const APPROVALS: ApprovalDraft[] = [
 +     "jose": "^6.0.0",
       "zod": "^3.23.8"
     }`),
+  },
+];
+
+/** Requests that were settled before the demo opens. The simulator never raises these again. */
+export const DECIDED: ApprovalDraft[] = [
+  {
+    title: "Raise the refund retry limit from 3 to 5",
+    category: "code",
+    risk: "medium",
+    reason: "Changes how often a failed refund is sent to the bank again. Anything that moves money needs a person.",
+    evidence: {
+      checks: [
+        { name: "Refund unit tests", passed: 48, failed: 0 },
+        { name: "Duplicate refund test", passed: 15, failed: 0, note: "No refund was paid twice in 500 forced retries." },
+      ],
+      review: { approve: true, text: "Every retry reuses the same idempotency key, so a refund can't be paid twice." },
+      lead: { approve: true, text: "Would have saved 31 of last week's 40 failed refunds." },
+    },
+    file: "services/refunds/retry.ts",
+    diff: d(`
+  export const refundRetry = {
+-   attempts: 3,
++   attempts: 5,
+    backoff: "exponential",
+  };`),
+  },
+  {
+    title: "Run load tests against the shared staging database",
+    category: "architecture",
+    risk: "high",
+    reason: "Other teams use this database. The test writes about 2 million rows.",
+    evidence: {
+      checks: [
+        { name: "Load script dry run", passed: 4, failed: 0 },
+        { name: "Staging capacity check", passed: 2, failed: 1, note: "Disk would reach 94 percent. The limit is 85." },
+      ],
+      review: { approve: false, text: "The clean-up step doesn't run if the test stops early." },
+      lead: { approve: false, text: "Use the isolated replica. It takes 20 minutes longer to set up." },
+    },
+    file: "load/payouts.config.ts",
+    diff: d(`
+  export default {
+-   target: env.LOAD_REPLICA_URL,
++   target: env.STAGING_DATABASE_URL,
+    rows: 2_000_000,
+  };`),
+  },
+  {
+    title: "Let the payouts team read the audit log",
+    category: "security",
+    risk: "medium",
+    reason: "Gives six more people access to a log that includes merchant names.",
+    evidence: {
+      checks: [
+        { name: "Permission tests", passed: 33, failed: 0 },
+        { name: "Access policy check", passed: 7, failed: 0, note: "Read only. No one gains write access." },
+      ],
+      review: { approve: true, text: "Smallest role that works, and it expires in 90 days." },
+      lead: { approve: true, text: "They ask Security for these entries about ten times a week." },
+    },
+    file: "infra/roles/audit.yml",
+    diff: d(`
+  audit_reader:
+    members:
+      - team: security
++     - team: payouts
+    access: read`),
   },
 ];

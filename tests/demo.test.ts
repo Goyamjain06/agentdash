@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { APPROVALS } from "@/lib/content";
+import { APPROVALS, DECIDED } from "@/lib/content";
+import { disagree, withAuthors } from "@/lib/evidence";
 import { report } from "@/lib/analytics";
 import { layout, layoutRows } from "@/lib/layout";
 import { AGENTS, COST_HISTORY, HUMANS, PILOT_COST_HISTORY, PILOT_PR_HISTORY, PR_HISTORY } from "@/lib/seed";
@@ -57,7 +58,7 @@ describe("simulator", () => {
   it("raises nothing from a category that is turned off", () => {
     useStore.getState().setSettings((x) => ({ ...x, triggers: { code: false, security: false, architecture: false, external: false } }));
     for (let i = 0; i < 400; i++) tick();
-    expect(useStore.getState().approvals).toHaveLength(3);
+    expect(useStore.getState().approvals).toHaveLength(6);
   });
 
   it("leaves paused agents alone", () => {
@@ -127,7 +128,7 @@ describe("undo", () => {
     expect(useStore.getState().agents["coder-9"].status).toBe("blocked");
     vi.advanceTimersByTime(1);
     expect(find("a1")).toMatchObject({ state: "approved", holding: false });
-    expect(find("a1").notes.at(-1)?.text).toBe("Fine");
+    expect(find("a1").decisionNote).toBe("Fine");
     expect(useStore.getState().held).toHaveLength(0);
   });
 
@@ -188,5 +189,69 @@ describe("time ranges", () => {
     expect(r[2].totalPrs).toBeGreaterThan(489);
     expect(new Set(r.map((x) => x.velocity))).toEqual(new Set([23]));
     expect(r.flatMap((x) => x.costPerPr).every((d) => d.value > 0)).toBe(true);
+  });
+});
+
+describe("evidence", () => {
+  const all = [...APPROVALS, ...DECIDED];
+
+  it("is complete for every approval, with failures explained", () => {
+    for (const a of all) {
+      const e = a.evidence!;
+      expect(e.checks.length, a.title).toBeGreaterThan(0);
+      expect(e.review?.text && e.lead?.text, a.title).toBeTruthy();
+      for (const c of e.checks) if (c.failed) expect(c.note, `${a.title}: ${c.name}`).toBeTruthy();
+    }
+    expect(all.filter((a) => a.evidence!.checks.some((c) => c.failed)).length).toBeGreaterThan(1);
+    expect(all.filter((a) => disagree(a.evidence!)).map((a) => a.title)).toEqual(["Extend session lifetime to 30 days"]);
+  });
+
+  it("has nothing alarming on changes that can be approved in bulk", () => {
+    const low = APPROVALS.filter((a) => a.risk === "low");
+    expect(low.length).toBeGreaterThan(0);
+    for (const { evidence: e } of low) {
+      expect(e!.checks.every((c) => !c.failed)).toBe(true);
+      expect(e!.review!.approve && e!.lead!.approve).toBe(true);
+    }
+  });
+
+  it("names a real reviewer and lead from the same crew, seeded or simulated", () => {
+    for (let i = 0; i < 20; i++) tick();
+    const { approvals, agents } = useStore.getState();
+    expect(approvals.length).toBeGreaterThan(6);
+    for (const a of approvals) {
+      const crew = agents[a.agentId].humanId;
+      expect(agents[a.evidence!.review!.agentId!]).toMatchObject({ type: "reviewer", humanId: crew });
+      expect(agents[a.evidence!.lead!.agentId!]).toMatchObject({ type: "lead", humanId: crew });
+    }
+  });
+
+  it("borrows a reviewer from another crew, and leaves the opinion out if there are none", () => {
+    const e = APPROVALS[0].evidence;
+    const without = AGENTS.filter((a) => a.id !== "reviewer-2");
+    expect(withAuthors(e, "tester-2", without)?.review?.agentId).toBe("reviewer-1");
+    expect(withAuthors(e, "tester-2", AGENTS.filter((a) => a.type !== "reviewer"))?.review).toBeUndefined();
+    expect(withAuthors(undefined, "tester-2", AGENTS)).toBeUndefined();
+  });
+});
+
+describe("decided approvals", () => {
+  it("record who, how long, and the note", () => {
+    useStore.setState({ now: 100 });
+    useStore.getState().decide("a1", "rejected", "Keep rotation on");
+    const a = useStore.getState().approvals.find((x) => x.id === "a1")!;
+    expect(a).toMatchObject({ resolvedBy: "priya", decisionNote: "Keep rotation on", resolvedAt: 100 });
+    expect(a.resolvedAt! - a.createdAt).toBe(780);
+    expect(a.notes).toHaveLength(0);
+  });
+
+  it("start with a few from other people that fit the agents' blocked counts", () => {
+    const s = useStore.getState();
+    const done = s.approvals.filter((a) => a.state !== "pending");
+    expect(new Set(done.map((a) => a.resolvedBy))).toEqual(new Set(["marcus", "kenji", "amara"]));
+    for (const a of s.approvals) {
+      expect(a.resolvedAt ?? 0).toBeGreaterThanOrEqual(a.createdAt);
+      expect(s.approvals.filter((x) => x.agentId === a.agentId).length).toBeLessThanOrEqual(s.agents[a.agentId].blockedToday);
+    }
   });
 });

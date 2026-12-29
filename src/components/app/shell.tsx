@@ -102,7 +102,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </Link>
           <span className="hidden text-sm font-medium sm:inline lg:text-ink">{TEAM}</span>
           {!LIVE && !banner && (
-            <button type="button" onClick={() => setConnecting(true)} title="Simulated team. Connect your first agent." className="rounded-md border border-primary/40 bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary-soft hover:bg-primary/20">
+            <button type="button" onClick={() => setConnecting(true)} title="Simulated data. See how connecting an agent would work." className="rounded-md border border-primary/40 bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary-soft hover:bg-primary/20">
               Demo
             </button>
           )}

@@ -53,7 +53,7 @@ The full reference is at [`/integrate`](https://agentdash-phi.vercel.app/integra
 | --- | --- |
 | **Dashboard** | A live map of every human and agent. Rings show status, and lines pulse when agents talk. Click anyone for details. |
 | **Agent panel** | Current task, today's output, token cost against budget. Reassign, pause, or override a decision. |
-| **Approvals** | Risky changes wait here with the diff, the reason, a risk level, and a timer. Approve, reject, or ask a question, with 5 seconds to undo. High and critical risk changes ask you to confirm first. Low-risk changes can be approved in bulk. |
+| **Approvals** | Risky changes wait here with the reason, test results, a reviewer's verdict, a lead's advice, the diff, and a timer. Approve, reject, or ask a question, with 5 seconds to undo. High and critical risk changes ask you to confirm first. Low-risk changes can be approved in bulk. Past decisions show who decided, how long it waited, and any note. |
 | **Team chat** | Humans and agents in one feed, with search, threads, filters, and flags. |
 | **Analytics** | PRs per day, cost per PR, utilization by hour, completion rate, and the split between human and agent messages, over 7, 30, or 90 days. |
 | **Settings** | Add, rename, or remove agents, set guardrails, and choose what needs approval. |

@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { TASKS } from "./content";
+import { withAuthors } from "./evidence";
 import {
   AGENTS,
   CHAT,
@@ -9,6 +10,7 @@ import {
   MESSAGES_BEFORE,
   PRS,
   SEED_APPROVALS,
+  SEED_DECIDED,
   TYPE_NAME,
   YOU,
   makeAgent,
@@ -125,7 +127,7 @@ export function initialState(live = LIVE) {
         },
     feed: live ? [] : FEED,
     chat: live ? [] : CHAT,
-    approvals: live ? [] : SEED_APPROVALS,
+    approvals: live ? [] : [...SEED_APPROVALS, ...SEED_DECIDED],
     held: [] as HeldDecision[],
     renamed: {} as Record<string, string>,
     connecting: false,
@@ -178,7 +180,7 @@ export const useStore = create<State>()((set, get) => ({
           item.approvalId = uid("a");
           item.detail = e.detail ?? draft.reason;
           next.approvals = [
-            { ...draft, id: item.approvalId, agentId: e.actorId, createdAt: s.now, state: "pending" as const, notes: [], awaitingInfo: false },
+            { ...draft, evidence: withAuthors(draft.evidence, e.actorId, s.order.map((id) => s.agents[id])), id: item.approvalId, agentId: e.actorId, createdAt: s.now, state: "pending" as const, notes: [], awaitingInfo: false },
             ...s.approvals,
           ];
         }
@@ -342,7 +344,7 @@ export const useStore = create<State>()((set, get) => ({
               resolvedAt: s.now,
               resolvedBy: YOU,
               awaitingInfo: false,
-              notes: note ? [...a.notes, { authorId: YOU, text: note, t: s.now }] : a.notes,
+              decisionNote: note,
             }
           : a,
       ),

@@ -51,6 +51,27 @@ export interface DiffLine {
   text: string;
 }
 
+export interface Check {
+  name: string;
+  passed: number;
+  failed: number;
+  /** Says what failed, or anything else worth knowing. */
+  note?: string;
+}
+
+export interface Opinion {
+  approve: boolean;
+  text: string;
+  /** Filled in when the request is raised. */
+  agentId?: string;
+}
+
+export interface Evidence {
+  checks: Check[];
+  review?: Opinion;
+  lead?: Opinion;
+}
+
 export interface ApprovalDraft {
   title: string;
   category: Category;
@@ -58,6 +79,8 @@ export interface ApprovalDraft {
   reason: string;
   file: string;
   diff: DiffLine[];
+  /** Optional, because events from a database may not carry any. */
+  evidence?: Evidence;
 }
 
 export interface Approval extends ApprovalDraft {
@@ -67,6 +90,7 @@ export interface Approval extends ApprovalDraft {
   state: "pending" | "approved" | "rejected";
   resolvedAt?: number;
   resolvedBy?: string;
+  decisionNote?: string;
   notes: { authorId: string; text: string; t: number }[];
   awaitingInfo: boolean;
   /** Decided, but still inside the undo window. */

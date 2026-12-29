@@ -11,7 +11,7 @@ import { Avatar } from "../ui/avatar";
 import { CodeBlock } from "../ui/code";
 import { Modal } from "../ui/modal";
 
-const STEPS = ["Name your first agent", "Copy this snippet into your agent code", "Run your agent — watch it appear here"];
+const STEPS = ["Name your first agent", "Copy this snippet into your agent code", "See how your agent would appear"];
 
 function Steps() {
   const s = useStore();

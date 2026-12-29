@@ -1,4 +1,5 @@
-import { APPROVALS, TASKS } from "./content";
+import { APPROVALS, DECIDED, TASKS } from "./content";
+import { withAuthors } from "./evidence";
 import type {
   Agent,
   AgentType,
@@ -161,6 +162,7 @@ export const PRS: PullRequest[] = PR_AUTHORS.map((n, i) => ({
 
 const approval = (id: string, i: number, agent: string, waited: number): Approval => ({
   ...APPROVALS[i],
+  evidence: withAuthors(APPROVALS[i].evidence, agent, AGENTS),
   id,
   agentId: agent,
   createdAt: -waited,
@@ -173,6 +175,27 @@ export const SEED_APPROVALS: Approval[] = [
   approval("a1", 1, "coder-9", 11 * 60 + 20),
   approval("a2", 2, "coder-4", 18 * 60 + 5),
   approval("a3", 0, "tester-2", 10),
+];
+
+const decided = (i: number, agent: string, by: string, minutesAgo: number, waited: number, state: "approved" | "rejected", note?: string): Approval => ({
+  ...DECIDED[i],
+  evidence: withAuthors(DECIDED[i].evidence, agent, AGENTS),
+  id: `d${i + 1}`,
+  agentId: agent,
+  createdAt: -minutesAgo * 60 - waited,
+  resolvedAt: -minutesAgo * 60,
+  resolvedBy: by,
+  decisionNote: note,
+  state,
+  notes: [],
+  awaitingInfo: false,
+});
+
+/** Earlier today. Each one is already in that agent's blockedToday count. */
+export const SEED_DECIDED: Approval[] = [
+  decided(0, "coder-2", "marcus", 38, 6 * 60 + 40, "approved", "Fine for refunds. Don't copy this to captures."),
+  decided(1, "tester-4", "kenji", 72, 12 * 60 + 15, "rejected", "Use the replica. Staging is busy with the 2.4 release check."),
+  decided(2, "coder-9", "amara", 125, 21 * 60 + 5, "approved"),
 ];
 
 const f = (id: string, t: number, item: Omit<FeedItem, "id" | "t">): FeedItem => ({ id, t, ...item });

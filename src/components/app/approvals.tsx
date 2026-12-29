@@ -6,12 +6,14 @@ import { useState } from "react";
 import { ago, clock } from "@/lib/format";
 import { CATEGORY, RISK, isSerious } from "@/lib/meta";
 import { answerApproval } from "@/lib/simulator";
+import { YOU } from "@/lib/seed";
 import { LIVE, isWaiting, nameOf, useStore } from "@/lib/store";
 import type { Approval, Category } from "@/lib/types";
 import { Avatar } from "../ui/avatar";
 import { Empty, PageHeader, RiskBadge, Tabs } from "../ui/bits";
 import { DiffView } from "../ui/diff";
 import { Modal } from "../ui/modal";
+import { EvidenceView } from "./evidence";
 
 function Sla({ a }: { a: Approval }) {
   const now = useStore((s) => s.now);
@@ -26,6 +28,31 @@ function Sla({ a }: { a: Approval }) {
       </p>
       <p className="text-xs tabular-nums text-faint">{late ? `${clock(waited - limit)} late` : `due in ${clock(limit - waited)}`}</p>
     </div>
+  );
+}
+
+function Decision({ a }: { a: Approval }) {
+  const agents = useStore((s) => s.agents);
+  const by = a.resolvedBy;
+  const waited = (a.resolvedAt ?? a.createdAt) - a.createdAt;
+  const late = waited - RISK[a.risk].slaSeconds;
+  return (
+    <dl className="mt-4 grid gap-x-8 gap-y-3 rounded-lg border border-line bg-raised p-3 text-[13px] sm:grid-cols-[auto_auto_minmax(0,1fr)]">
+      <div>
+        <dt className="text-xs text-faint">Decided by</dt>
+        <dd className="mt-1 flex items-center gap-2 font-medium">
+          {by ? <><Avatar id={by} size={20} /> {nameOf({ agents }, by)}{by === YOU && " (you)"}</> : "Not recorded"}
+        </dd>
+      </div>
+      <div>
+        <dt className="text-xs text-faint">Waited</dt>
+        <dd className="mt-1 font-medium tabular-nums">{clock(waited)}{late > 0 && <span className="font-normal text-red-400"> ({clock(late)} late)</span>}</dd>
+      </div>
+      <div className="min-w-0">
+        <dt className="text-xs text-faint">Note</dt>
+        <dd className={clsx("mt-1 break-words", a.decisionNote ? "text-ink" : "text-faint")}>{a.decisionNote ?? "No note"}</dd>
+      </div>
+    </dl>
   );
 }
 
@@ -69,7 +96,9 @@ function Card({ a, picked, onPick }: { a: Approval; picked: boolean; onPick: (on
         )}
       </div>
 
+      {!pending && <Decision a={a} />}
       <p className="mt-3 max-w-[72ch] text-sm text-soft">{a.reason}</p>
+      <EvidenceView evidence={a.evidence} className="mt-4" />
       <DiffView file={a.file} diff={a.diff} className="mt-3" />
 
       {a.notes.length > 0 && (
