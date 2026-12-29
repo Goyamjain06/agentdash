@@ -88,7 +88,7 @@ npm run build
 ## Connect Supabase (optional)
 
 1. Create a Supabase project and run the files in [`supabase/migrations`](supabase/migrations) in its SQL editor, oldest first. They grant each role only what it needs, so you can leave automatic API grants off.
-2. Copy `.env.example` to `.env.local` and fill in the project URL and publishable key, both from the **Connect** dialog. Never put the secret key in a `NEXT_PUBLIC_` variable. The early-access form now saves to `waitlist`.
+2. Copy `.env.example` to `.env.local` and fill in the project URL and publishable key, both from the **Connect** dialog. Never put the secret key in a `NEXT_PUBLIC_` variable. The early-access form now shows on the home page and saves to `waitlist`. Without these values, the page links to the code instead. They are read at build time, so redeploy after changing them.
 3. To replace the simulator with your own events, set `NEXT_PUBLIC_DATA_SOURCE=supabase` and insert rows from your backend with the secret key:
 
 ```sql

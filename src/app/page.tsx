@@ -5,6 +5,7 @@ import { EarlyAccess } from "@/components/landing/early-access";
 import { HeroGraph } from "@/components/landing/hero-graph";
 import { LogoRow } from "@/components/landing/logos";
 import { Logo } from "@/components/ui/logo";
+import { SIGNUPS_OPEN } from "@/lib/signups";
 
 const REPO = "https://github.com/Goyamjain06/agentdash";
 
@@ -122,13 +123,23 @@ export default function Landing() {
           </div>
         </section>
 
-        <section id="early-access" className="border-t border-line">
+        <section id={SIGNUPS_OPEN ? "early-access" : undefined} className="border-t border-line">
           <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 py-20 md:grid-cols-2">
             <div>
-              <h2 className="text-3xl font-semibold tracking-tight">Request early access</h2>
-              <p className="mt-3 max-w-md text-soft">The demo runs on simulated data. Leave your email to hear when you can connect your own agents.</p>
+              <h2 className="text-3xl font-semibold tracking-tight">{SIGNUPS_OPEN ? "Request early access" : "Connect your own agents"}</h2>
+              <p className="mt-3 max-w-md text-soft">
+                {SIGNUPS_OPEN
+                  ? "The demo runs on simulated data. Leave your email to hear when you can connect your own agents."
+                  : "The demo runs on simulated data. The code is public, so you can run your own copy and connect your agents to it."}
+              </p>
             </div>
-            <EarlyAccess />
+            {SIGNUPS_OPEN ? (
+              <EarlyAccess />
+            ) : (
+              <a href={REPO} className="btn btn-primary h-11 justify-self-start px-5 text-sm md:justify-self-end">
+                <GitBranch size={16} aria-hidden /> View the code on GitHub
+              </a>
+            )}
           </div>
         </section>
       </main>
