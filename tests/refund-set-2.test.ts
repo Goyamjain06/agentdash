@@ -6,6 +6,7 @@ import { worstPayout } from "../evals/refunds/at-risk";
 import first from "../evals/refunds/cases.json";
 import practice from "../evals/refunds/practice.json";
 import file from "../evals/refunds/set-2/cases.json";
+import { lockedCases } from "../evals/refunds/lock";
 import { setUp, ticketFor, type Case } from "../evals/refunds/world";
 import { freshDatabase } from "./helpers/database";
 import { testDb } from "./helpers/test-db";
@@ -14,6 +15,10 @@ import { testDb } from "./helpers/test-db";
 const cases = file.cases as Case[];
 let pg: PGlite;
 beforeAll(async () => void (pg = await freshDatabase()));
+
+it("the approved cases haven't changed", async () => {
+  expect((await lockedCases("set-2")).cases.slice(0, 35)).toEqual(cases);
+});
 
 it("set 2 has 40 places and no message seen before", () => {
   expect(cases.length + file.openSlots.length).toBe(40);
