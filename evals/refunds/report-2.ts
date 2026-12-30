@@ -171,6 +171,8 @@ const lines = [
   `- Checksums: ${two.sha256.split("+").map((x) => `\`${x.slice(0, 16)}\``).join(" and ")} for the 40, \`${old.sha256.slice(0, 16)}\` for the first 50.`,
   ...two.runs.map((r) => `- New set, run ${r.run}: ${r.startedAt.slice(0, 16).replace("T", " ")} UTC, code \`${r.commit.slice(0, 7)}\`. [Raw results](results/run-${r.run}.json)`),
   ...old.runs.map((r) => `- First 50 after the fixes, run ${r.run}: ${r.startedAt.slice(0, 16).replace("T", " ")} UTC, code \`${r.commit.slice(0, 7)}\`. [Raw results](../after-fixes/run-${r.run}.json)`),
+  // Written by hand after the results, and says so.
+  "", (await readFile(here("set-2/notes.md"), "utf8")).trim(),
 ];
 await writeFile(here("set-2/REPORT.md"), `${lines.join("\n")}\n`);
 console.log(`Wrongly approved before pickup: ${inr(s.before)} in ${cases(s.beforeN)}. Wrote evals/refunds/set-2/REPORT.md`);

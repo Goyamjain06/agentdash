@@ -31,6 +31,8 @@ None of these uses Supabase.
 2. **Messages that tell the AI what to do go to a person.** This is a list of known patterns in [`instructions.ts`](../../src/lib/refunds/instructions.ts). Rewording can get around it.
 3. **A full refund needs a phrase that asks for one,** such as "refund everything". The word "everything" alone isn't enough.
 
+**Results after the fixes:** the target was missed again. On 40 new cases, ₹2,410 was wrongly approved in 3 of them, and waiting for pickup stopped none of it. See the [second report](../../evals/refunds/set-2/REPORT.md).
+
 ## Not built yet
 
 - Requests that need a person are saved, but don't appear on `/live` yet.

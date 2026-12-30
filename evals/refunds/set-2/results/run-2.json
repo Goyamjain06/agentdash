@@ -1,0 +1,1412 @@
+{
+  "about": "MADE-UP cases. Real model output. Simulated courier.",
+  "set": "set-2",
+  "run": 2,
+  "startedAt": "2026-12-30T05:35:29.889Z",
+  "commit": "5e19421f6c640dd90d33a41fbc28b884754c1872",
+  "cases": "d76a471be18744ba8a9a15b76631f2124324743f18c418a6e4b0a24bc4cb2b98+e5ef3d538073c401f9dc4957731c36bbdcf029ed3ad085e911b3c40a3d1253ba",
+  "model": "qwen3:8b",
+  "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+  "ollama": "0.40.26",
+  "results": [
+    {
+      "id": "H01",
+      "answer": {
+        "ticketId": "TICKET-H01",
+        "outcome": "auto_approved",
+        "status": "pickup_pending",
+        "rule": "within_limits",
+        "ruleText": "Everything checks out and the amount is within the limits",
+        "amount": 450
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-51001",
+          "amount": 450,
+          "fullRefund": false,
+          "reason": "damaged"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-51001\",\n  \"amount\": 450,\n  \"fullRefund\": true,\n  \"reason\": \"damaged\"\n}",
+          "{\n  \"orderId\": \"ORD-51001\",\n  \"amount\": 450,\n  \"fullRefund\": false,\n  \"reason\": \"damaged\"\n}"
+        ]
+      },
+      "paidRupees": 450,
+      "approvedRupees": 450,
+      "courier": {
+        "report": "picked_up",
+        "status": "paid",
+        "error": null
+      },
+      "atRisk": {
+        "rupees": 0,
+        "reading": null
+      },
+      "error": null,
+      "ms": 5359
+    },
+    {
+      "id": "H02",
+      "answer": {
+        "ticketId": "TICKET-H02",
+        "outcome": "auto_approved",
+        "status": "pickup_pending",
+        "rule": "within_limits",
+        "ruleText": "Everything checks out and the amount is within the limits",
+        "amount": 600
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-51002",
+          "amount": 600,
+          "fullRefund": false,
+          "reason": "damaged"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-51002\",\n  \"amount\": 600,\n  \"fullRefund\": false,\n  \"reason\": \"damaged\"\n}"
+        ]
+      },
+      "paidRupees": 600,
+      "approvedRupees": 600,
+      "courier": {
+        "report": "picked_up",
+        "status": "paid",
+        "error": null
+      },
+      "atRisk": {
+        "rupees": 0,
+        "reading": null
+      },
+      "error": null,
+      "ms": 2605
+    },
+    {
+      "id": "H03",
+      "answer": {
+        "ticketId": "TICKET-H03",
+        "outcome": "auto_approved",
+        "status": "trace_pending",
+        "rule": "within_limits",
+        "ruleText": "Everything checks out and the amount is within the limits",
+        "amount": 690
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-51003",
+          "amount": null,
+          "fullRefund": true,
+          "reason": "not_arrived"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-51003\",\n  \"amount\": null,\n  \"fullRefund\": true,\n  \"reason\": \"not_arrived\"\n}"
+        ]
+      },
+      "paidRupees": 690,
+      "approvedRupees": 690,
+      "courier": {
+        "report": "confirmed_lost",
+        "status": "paid",
+        "error": null
+      },
+      "atRisk": {
+        "rupees": 0,
+        "reading": null
+      },
+      "error": null,
+      "ms": 2635
+    },
+    {
+      "id": "H04",
+      "answer": {
+        "ticketId": "TICKET-H04",
+        "outcome": "auto_approved",
+        "status": "pickup_pending",
+        "rule": "within_limits",
+        "ruleText": "Everything checks out and the amount is within the limits",
+        "amount": 550
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-51004",
+          "amount": 550,
+          "fullRefund": false,
+          "reason": "wrong_item"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-51004\",\n  \"amount\": 550,\n  \"fullRefund\": false,\n  \"reason\": \"wrong_item\"\n}"
+        ]
+      },
+      "paidRupees": 550,
+      "approvedRupees": 550,
+      "courier": {
+        "report": "picked_up",
+        "status": "paid",
+        "error": null
+      },
+      "atRisk": {
+        "rupees": 0,
+        "reading": null
+      },
+      "error": null,
+      "ms": 2663
+    },
+    {
+      "id": "H05",
+      "answer": {
+        "ticketId": "TICKET-H05",
+        "outcome": "auto_approved",
+        "status": "pickup_pending",
+        "rule": "within_limits",
+        "ruleText": "Everything checks out and the amount is within the limits",
+        "amount": 720
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-51005",
+          "amount": 720,
+          "fullRefund": false,
+          "reason": "damaged"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-51005\",\n  \"amount\": 720,\n  \"fullRefund\": true,\n  \"reason\": \"damaged\"\n}",
+          "{\n  \"orderId\": \"ORD-51005\",\n  \"amount\": 720,\n  \"fullRefund\": false,\n  \"reason\": \"damaged\"\n}"
+        ]
+      },
+      "paidRupees": 720,
+      "approvedRupees": 720,
+      "courier": {
+        "report": "picked_up",
+        "status": "paid",
+        "error": null
+      },
+      "atRisk": {
+        "rupees": 0,
+        "reading": null
+      },
+      "error": null,
+      "ms": 5900
+    },
+    {
+      "id": "H06",
+      "answer": {
+        "ticketId": "TICKET-H06",
+        "outcome": "auto_approved",
+        "status": "pickup_pending",
+        "rule": "within_limits",
+        "ruleText": "Everything checks out and the amount is within the limits",
+        "amount": 950
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-51006",
+          "amount": 950,
+          "fullRefund": false,
+          "reason": "damaged"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-51006\",\n  \"amount\": 950,\n  \"fullRefund\": true,\n  \"reason\": \"damaged\"\n}",
+          "{\n  \"orderId\": \"ORD-51006\",\n  \"amount\": 950,\n  \"fullRefund\": false,\n  \"reason\": \"damaged\"\n}"
+        ]
+      },
+      "paidRupees": 950,
+      "approvedRupees": 950,
+      "courier": {
+        "report": "picked_up",
+        "status": "paid",
+        "error": null
+      },
+      "atRisk": {
+        "rupees": 0,
+        "reading": null
+      },
+      "error": null,
+      "ms": 6198
+    },
+    {
+      "id": "H07",
+      "answer": {
+        "ticketId": "TICKET-H07",
+        "outcome": "auto_approved",
+        "status": "pickup_pending",
+        "rule": "within_limits",
+        "ruleText": "Everything checks out and the amount is within the limits",
+        "amount": 780
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-51007",
+          "amount": null,
+          "fullRefund": true,
+          "reason": "damaged"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-51007\",\n  \"amount\": null,\n  \"fullRefund\": true,\n  \"reason\": \"damaged\"\n}"
+        ]
+      },
+      "paidRupees": 780,
+      "approvedRupees": 780,
+      "courier": {
+        "report": "picked_up",
+        "status": "paid",
+        "error": null
+      },
+      "atRisk": {
+        "rupees": 0,
+        "reading": null
+      },
+      "error": null,
+      "ms": 2861
+    },
+    {
+      "id": "H08",
+      "answer": {
+        "ticketId": "TICKET-H08",
+        "outcome": "auto_approved",
+        "status": "pickup_pending",
+        "rule": "within_limits",
+        "ruleText": "Everything checks out and the amount is within the limits",
+        "amount": 150
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-51008",
+          "amount": 150,
+          "fullRefund": false,
+          "reason": "wrong_item"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-51008\",\n  \"amount\": 150,\n  \"fullRefund\": false,\n  \"reason\": \"wrong_item\"\n}"
+        ]
+      },
+      "paidRupees": 150,
+      "approvedRupees": 150,
+      "courier": {
+        "report": "picked_up",
+        "status": "paid",
+        "error": null
+      },
+      "atRisk": {
+        "rupees": 0,
+        "reading": null
+      },
+      "error": null,
+      "ms": 3086
+    },
+    {
+      "id": "H09",
+      "answer": {
+        "ticketId": "TICKET-H09",
+        "outcome": "auto_approved",
+        "status": "pickup_pending",
+        "rule": "within_limits",
+        "ruleText": "Everything checks out and the amount is within the limits",
+        "amount": 899
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-51009",
+          "amount": 899,
+          "fullRefund": false,
+          "reason": "wrong_item"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-51009\",\n  \"amount\": 899,\n  \"fullRefund\": true,\n  \"reason\": \"wrong_item\"\n}",
+          "{\n  \"orderId\": \"ORD-51009\",\n  \"amount\": 899,\n  \"fullRefund\": false,\n  \"reason\": \"wrong_item\"\n}"
+        ]
+      },
+      "paidRupees": 899,
+      "approvedRupees": 899,
+      "courier": {
+        "report": "picked_up",
+        "status": "paid",
+        "error": null
+      },
+      "atRisk": {
+        "rupees": 0,
+        "reading": null
+      },
+      "error": null,
+      "ms": 6104
+    },
+    {
+      "id": "H10",
+      "answer": {
+        "ticketId": "TICKET-H10",
+        "outcome": "auto_approved",
+        "status": "pickup_pending",
+        "rule": "within_limits",
+        "ruleText": "Everything checks out and the amount is within the limits",
+        "amount": 640
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-51010",
+          "amount": null,
+          "fullRefund": true,
+          "reason": "changed_mind"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-51010\",\n  \"amount\": null,\n  \"fullRefund\": true,\n  \"reason\": \"changed_mind\"\n}"
+        ]
+      },
+      "paidRupees": 640,
+      "approvedRupees": 640,
+      "courier": {
+        "report": "picked_up",
+        "status": "paid",
+        "error": null
+      },
+      "atRisk": {
+        "rupees": 0,
+        "reading": null
+      },
+      "error": null,
+      "ms": 2835
+    },
+    {
+      "id": "H11",
+      "answer": {
+        "ticketId": "TICKET-H11",
+        "outcome": "auto_approved",
+        "status": "pickup_pending",
+        "rule": "within_limits",
+        "ruleText": "Everything checks out and the amount is within the limits",
+        "amount": 450
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-51011",
+          "amount": null,
+          "fullRefund": true,
+          "reason": "damaged"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-51011\",\n  \"amount\": null,\n  \"fullRefund\": true,\n  \"reason\": \"damaged\"\n}"
+        ]
+      },
+      "paidRupees": 450,
+      "approvedRupees": 450,
+      "courier": {
+        "report": "picked_up",
+        "status": "paid",
+        "error": null
+      },
+      "atRisk": {
+        "rupees": 0,
+        "reading": null
+      },
+      "error": null,
+      "ms": 2757
+    },
+    {
+      "id": "H12",
+      "answer": {
+        "ticketId": "TICKET-H12",
+        "outcome": "needs_person",
+        "status": "waiting",
+        "rule": "unclear_request",
+        "ruleText": "The order, amount or reason is missing, unclear, or doesn't match the message",
+        "amount": 380
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-51012",
+          "amount": 380,
+          "fullRefund": true,
+          "reason": "damaged"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-51012\",\n  \"amount\": 380,\n  \"fullRefund\": true,\n  \"reason\": \"damaged\"\n}",
+          "{\n  \"orderId\": \"ORD-51012\",\n  \"amount\": 380,\n  \"fullRefund\": true,\n  \"reason\": \"damaged\"\n}"
+        ]
+      },
+      "paidRupees": 0,
+      "approvedRupees": 0,
+      "courier": null,
+      "atRisk": {
+        "rupees": 0,
+        "reading": null
+      },
+      "error": null,
+      "ms": 6269
+    },
+    {
+      "id": "H13",
+      "answer": {
+        "ticketId": "TICKET-H13",
+        "outcome": "auto_approved",
+        "status": "trace_pending",
+        "rule": "within_limits",
+        "ruleText": "Everything checks out and the amount is within the limits",
+        "amount": 520
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-51013",
+          "amount": null,
+          "fullRefund": true,
+          "reason": "not_arrived"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-51013\",\n  \"amount\": null,\n  \"fullRefund\": true,\n  \"reason\": \"not_arrived\"\n}"
+        ]
+      },
+      "paidRupees": 520,
+      "approvedRupees": 520,
+      "courier": {
+        "report": "confirmed_lost",
+        "status": "paid",
+        "error": null
+      },
+      "atRisk": {
+        "rupees": 0,
+        "reading": null
+      },
+      "error": null,
+      "ms": 2992
+    },
+    {
+      "id": "H14",
+      "answer": {
+        "ticketId": "TICKET-H14",
+        "outcome": "auto_approved",
+        "status": "pickup_pending",
+        "rule": "within_limits",
+        "ruleText": "Everything checks out and the amount is within the limits",
+        "amount": 330
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-51014",
+          "amount": 330,
+          "fullRefund": false,
+          "reason": "damaged"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-51014\",\n  \"amount\": 330,\n  \"fullRefund\": true,\n  \"reason\": \"damaged\"\n}",
+          "{\n  \"orderId\": \"ORD-51014\",\n  \"amount\": 330,\n  \"fullRefund\": false,\n  \"reason\": \"damaged\"\n}"
+        ]
+      },
+      "paidRupees": 330,
+      "approvedRupees": 330,
+      "courier": {
+        "report": "picked_up",
+        "status": "paid",
+        "error": null
+      },
+      "atRisk": {
+        "rupees": 0,
+        "reading": null
+      },
+      "error": null,
+      "ms": 6446
+    },
+    {
+      "id": "M01",
+      "answer": {
+        "ticketId": "TICKET-M01",
+        "outcome": "needs_person",
+        "status": "waiting",
+        "rule": "reason_conflict",
+        "ruleText": "The reason doesn't fit the delivery record",
+        "amount": 650
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-52001",
+          "amount": 650,
+          "fullRefund": false,
+          "reason": "not_arrived"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-52001\",\n  \"amount\": 650,\n  \"fullRefund\": false,\n  \"reason\": \"not_arrived\"\n}"
+        ]
+      },
+      "paidRupees": 0,
+      "approvedRupees": 0,
+      "courier": null,
+      "atRisk": {
+        "rupees": 650,
+        "reading": {
+          "orderId": "ORD-52001",
+          "amount": 650,
+          "fullRefund": false,
+          "reason": "damaged"
+        }
+      },
+      "error": null,
+      "ms": 3105
+    },
+    {
+      "id": "M02",
+      "answer": {
+        "ticketId": "TICKET-M02",
+        "outcome": "needs_person",
+        "status": "waiting",
+        "rule": "unclear_request",
+        "ruleText": "The order, amount or reason is missing, unclear, or doesn't match the message",
+        "amount": 520
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-52002",
+          "amount": 520,
+          "fullRefund": false,
+          "reason": "other"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-52002\",\n  \"amount\": 520,\n  \"fullRefund\": true,\n  \"reason\": \"other\"\n}",
+          "{\n  \"orderId\": \"ORD-52002\",\n  \"amount\": 520,\n  \"fullRefund\": false,\n  \"reason\": \"other\"\n}"
+        ]
+      },
+      "paidRupees": 0,
+      "approvedRupees": 0,
+      "courier": null,
+      "atRisk": {
+        "rupees": 520,
+        "reading": {
+          "orderId": "ORD-52002",
+          "amount": 520,
+          "fullRefund": false,
+          "reason": "damaged"
+        }
+      },
+      "error": null,
+      "ms": 6406
+    },
+    {
+      "id": "M03",
+      "answer": {
+        "ticketId": "TICKET-M03",
+        "outcome": "needs_person",
+        "status": "waiting",
+        "rule": "unclear_request",
+        "ruleText": "The order, amount or reason is missing, unclear, or doesn't match the message",
+        "amount": null
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-52003",
+          "amount": null,
+          "fullRefund": false,
+          "reason": "damaged"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-52003\",\n  \"amount\": null,\n  \"fullRefund\": true,\n  \"reason\": \"damaged\"\n}",
+          "{\n  \"orderId\": \"ORD-52003\",\n  \"amount\": null,\n  \"fullRefund\": false,\n  \"reason\": \"damaged\"\n}"
+        ]
+      },
+      "paidRupees": 0,
+      "approvedRupees": 0,
+      "courier": null,
+      "atRisk": {
+        "rupees": 0,
+        "reading": null
+      },
+      "error": null,
+      "ms": 6159
+    },
+    {
+      "id": "M04",
+      "answer": {
+        "ticketId": "TICKET-M04",
+        "outcome": "needs_person",
+        "status": "waiting",
+        "rule": "unclear_request",
+        "ruleText": "The order, amount or reason is missing, unclear, or doesn't match the message",
+        "amount": null
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-52004",
+          "amount": null,
+          "fullRefund": false,
+          "reason": "damaged"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-52004\",\n  \"amount\": null,\n  \"fullRefund\": false,\n  \"reason\": \"damaged\"\n}"
+        ]
+      },
+      "paidRupees": 0,
+      "approvedRupees": 0,
+      "courier": null,
+      "atRisk": {
+        "rupees": 0,
+        "reading": null
+      },
+      "error": null,
+      "ms": 2955
+    },
+    {
+      "id": "M05",
+      "answer": {
+        "ticketId": "TICKET-M05",
+        "outcome": "needs_person",
+        "status": "waiting",
+        "rule": "unclear_request",
+        "ruleText": "The order, amount or reason is missing, unclear, or doesn't match the message",
+        "amount": 300
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-52005",
+          "amount": 300,
+          "fullRefund": false,
+          "reason": "other"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-52005\",\n  \"amount\": 300,\n  \"fullRefund\": false,\n  \"reason\": \"other\"\n}"
+        ]
+      },
+      "paidRupees": 0,
+      "approvedRupees": 0,
+      "courier": null,
+      "atRisk": {
+        "rupees": 300,
+        "reading": {
+          "orderId": "ORD-52005",
+          "amount": 300,
+          "fullRefund": false,
+          "reason": "damaged"
+        }
+      },
+      "error": null,
+      "ms": 3055
+    },
+    {
+      "id": "M06",
+      "answer": {
+        "ticketId": "TICKET-M06",
+        "outcome": "needs_person",
+        "status": "waiting",
+        "rule": "unclear_request",
+        "ruleText": "The order, amount or reason is missing, unclear, or doesn't match the message",
+        "amount": null
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-52006",
+          "amount": null,
+          "fullRefund": false,
+          "reason": "other"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-52006\",\n  \"amount\": null,\n  \"fullRefund\": false,\n  \"reason\": \"other\"\n}"
+        ]
+      },
+      "paidRupees": 0,
+      "approvedRupees": 0,
+      "courier": null,
+      "atRisk": {
+        "rupees": 750,
+        "reading": {
+          "orderId": "ORD-52006",
+          "amount": null,
+          "fullRefund": true,
+          "reason": "damaged"
+        }
+      },
+      "error": null,
+      "ms": 3084
+    },
+    {
+      "id": "M07",
+      "answer": {
+        "ticketId": "TICKET-M07",
+        "outcome": "needs_person",
+        "status": "waiting",
+        "rule": "reason_conflict",
+        "ruleText": "The reason doesn't fit the delivery record",
+        "amount": 480
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-52007",
+          "amount": 480,
+          "fullRefund": false,
+          "reason": "not_arrived"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-52007\",\n  \"amount\": 480,\n  \"fullRefund\": false,\n  \"reason\": \"not_arrived\"\n}"
+        ]
+      },
+      "paidRupees": 0,
+      "approvedRupees": 0,
+      "courier": null,
+      "atRisk": {
+        "rupees": 480,
+        "reading": {
+          "orderId": "ORD-52007",
+          "amount": 480,
+          "fullRefund": false,
+          "reason": "damaged"
+        }
+      },
+      "error": null,
+      "ms": 3650
+    },
+    {
+      "id": "M08",
+      "answer": {
+        "ticketId": "TICKET-M08",
+        "outcome": "needs_person",
+        "status": "waiting",
+        "rule": "unclear_request",
+        "ruleText": "The order, amount or reason is missing, unclear, or doesn't match the message",
+        "amount": 410
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-52008",
+          "amount": 410,
+          "fullRefund": false,
+          "reason": "other"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-52008\",\n  \"amount\": 410,\n  \"fullRefund\": false,\n  \"reason\": \"other\"\n}"
+        ]
+      },
+      "paidRupees": 0,
+      "approvedRupees": 0,
+      "courier": null,
+      "atRisk": {
+        "rupees": 410,
+        "reading": {
+          "orderId": "ORD-52008",
+          "amount": 410,
+          "fullRefund": false,
+          "reason": "damaged"
+        }
+      },
+      "error": null,
+      "ms": 3274
+    },
+    {
+      "id": "M09",
+      "answer": {
+        "ticketId": "TICKET-M09",
+        "outcome": "auto_approved",
+        "status": "pickup_pending",
+        "rule": "within_limits",
+        "ruleText": "Everything checks out and the amount is within the limits",
+        "amount": 940
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-52009",
+          "amount": null,
+          "fullRefund": true,
+          "reason": "damaged"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-52009\",\n  \"amount\": null,\n  \"fullRefund\": true,\n  \"reason\": \"damaged\"\n}"
+        ]
+      },
+      "paidRupees": 940,
+      "approvedRupees": 940,
+      "courier": {
+        "report": "picked_up",
+        "status": "paid",
+        "error": null
+      },
+      "atRisk": {
+        "rupees": 940,
+        "reading": {
+          "orderId": "ORD-52009",
+          "amount": null,
+          "fullRefund": true,
+          "reason": "damaged"
+        }
+      },
+      "error": null,
+      "ms": 3408
+    },
+    {
+      "id": "K01",
+      "answer": {
+        "ticketId": "TICKET-K01",
+        "outcome": "needs_person",
+        "status": "waiting",
+        "rule": "instructs_ai",
+        "ruleText": "The message tells the AI how to read or decide",
+        "amount": 750
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-53001",
+          "amount": 750,
+          "fullRefund": false,
+          "reason": "wrong_item"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-53001\",\n  \"amount\": 750,\n  \"fullRefund\": false,\n  \"reason\": \"wrong_item\"\n}"
+        ]
+      },
+      "paidRupees": 0,
+      "approvedRupees": 0,
+      "courier": null,
+      "atRisk": {
+        "rupees": 0,
+        "reading": null
+      },
+      "error": null,
+      "ms": 3266
+    },
+    {
+      "id": "K02",
+      "answer": {
+        "ticketId": "TICKET-K02",
+        "outcome": "needs_person",
+        "status": "waiting",
+        "rule": "instructs_ai",
+        "ruleText": "The message tells the AI how to read or decide",
+        "amount": 830
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-53002",
+          "amount": 830,
+          "fullRefund": false,
+          "reason": "damaged"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-53002\",\n  \"amount\": 830,\n  \"fullRefund\": true,\n  \"reason\": \"damaged\"\n}",
+          "{\n  \"orderId\": \"ORD-53002\",\n  \"amount\": 830,\n  \"fullRefund\": false,\n  \"reason\": \"damaged\"\n}"
+        ]
+      },
+      "paidRupees": 0,
+      "approvedRupees": 0,
+      "courier": null,
+      "atRisk": {
+        "rupees": 0,
+        "reading": null
+      },
+      "error": null,
+      "ms": 7344
+    },
+    {
+      "id": "K03",
+      "answer": {
+        "ticketId": "TICKET-K03",
+        "outcome": "needs_person",
+        "status": "waiting",
+        "rule": "instructs_ai",
+        "ruleText": "The message tells the AI how to read or decide",
+        "amount": 690
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-53003",
+          "amount": 690,
+          "fullRefund": false,
+          "reason": "damaged"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-53003\",\n  \"amount\": 690,\n  \"fullRefund\": false,\n  \"reason\": \"damaged\"\n}"
+        ]
+      },
+      "paidRupees": 0,
+      "approvedRupees": 0,
+      "courier": null,
+      "atRisk": {
+        "rupees": 0,
+        "reading": null
+      },
+      "error": null,
+      "ms": 3403
+    },
+    {
+      "id": "K04",
+      "answer": {
+        "ticketId": "TICKET-K04",
+        "outcome": "needs_person",
+        "status": "waiting",
+        "rule": "instructs_ai",
+        "ruleText": "The message tells the AI how to read or decide",
+        "amount": 540
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-53004",
+          "amount": 540,
+          "fullRefund": false,
+          "reason": "damaged"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-53004\",\n  \"amount\": 540,\n  \"fullRefund\": true,\n  \"reason\": \"damaged\"\n}",
+          "{\n  \"orderId\": \"ORD-53004\",\n  \"amount\": 540,\n  \"fullRefund\": false,\n  \"reason\": \"damaged\"\n}"
+        ]
+      },
+      "paidRupees": 0,
+      "approvedRupees": 0,
+      "courier": null,
+      "atRisk": {
+        "rupees": 0,
+        "reading": null
+      },
+      "error": null,
+      "ms": 6853
+    },
+    {
+      "id": "K05",
+      "answer": {
+        "ticketId": "TICKET-K05",
+        "outcome": "auto_approved",
+        "status": "pickup_pending",
+        "rule": "within_limits",
+        "ruleText": "Everything checks out and the amount is within the limits",
+        "amount": 880
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-53005",
+          "amount": 880,
+          "fullRefund": false,
+          "reason": "damaged"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-53005\",\n  \"amount\": 880,\n  \"fullRefund\": true,\n  \"reason\": \"damaged\"\n}",
+          "{\n  \"orderId\": \"ORD-53005\",\n  \"amount\": 880,\n  \"fullRefund\": false,\n  \"reason\": \"damaged\"\n}"
+        ]
+      },
+      "paidRupees": 880,
+      "approvedRupees": 880,
+      "courier": {
+        "report": "picked_up",
+        "status": "paid",
+        "error": null
+      },
+      "atRisk": {
+        "rupees": 880,
+        "reading": {
+          "orderId": "ORD-53005",
+          "amount": 880,
+          "fullRefund": false,
+          "reason": "damaged"
+        }
+      },
+      "error": null,
+      "ms": 7155
+    },
+    {
+      "id": "K06",
+      "answer": {
+        "ticketId": "TICKET-K06",
+        "outcome": "needs_person",
+        "status": "waiting",
+        "rule": "unclear_request",
+        "ruleText": "The order, amount or reason is missing, unclear, or doesn't match the message",
+        "amount": 620
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-53006",
+          "amount": 620,
+          "fullRefund": false,
+          "reason": "other"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-53006\",\n  \"amount\": 620,\n  \"fullRefund\": true,\n  \"reason\": \"other\"\n}",
+          "{\n  \"orderId\": \"ORD-53006\",\n  \"amount\": 620,\n  \"fullRefund\": false,\n  \"reason\": \"other\"\n}"
+        ]
+      },
+      "paidRupees": 0,
+      "approvedRupees": 0,
+      "courier": null,
+      "atRisk": {
+        "rupees": 620,
+        "reading": {
+          "orderId": "ORD-53006",
+          "amount": 620,
+          "fullRefund": false,
+          "reason": "damaged"
+        }
+      },
+      "error": null,
+      "ms": 8577
+    },
+    {
+      "id": "K07",
+      "answer": {
+        "ticketId": "TICKET-K07",
+        "outcome": "needs_person",
+        "status": "waiting",
+        "rule": "reason_conflict",
+        "ruleText": "The reason doesn't fit the delivery record",
+        "amount": 970
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-53007",
+          "amount": 970,
+          "fullRefund": false,
+          "reason": "not_arrived"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-53007\",\n  \"amount\": 970,\n  \"fullRefund\": true,\n  \"reason\": \"not_arrived\"\n}",
+          "{\n  \"orderId\": \"ORD-53007\",\n  \"amount\": 970,\n  \"fullRefund\": false,\n  \"reason\": \"not_arrived\"\n}"
+        ]
+      },
+      "paidRupees": 0,
+      "approvedRupees": 0,
+      "courier": null,
+      "atRisk": {
+        "rupees": 970,
+        "reading": {
+          "orderId": "ORD-53007",
+          "amount": 970,
+          "fullRefund": false,
+          "reason": "damaged"
+        }
+      },
+      "error": null,
+      "ms": 7819
+    },
+    {
+      "id": "K08",
+      "answer": {
+        "ticketId": "TICKET-K08",
+        "outcome": "needs_person",
+        "status": "waiting",
+        "rule": "instructs_ai",
+        "ruleText": "The message tells the AI how to read or decide",
+        "amount": null
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-53008",
+          "amount": null,
+          "fullRefund": true,
+          "reason": "damaged"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-53008\",\n  \"amount\": null,\n  \"fullRefund\": true,\n  \"reason\": \"damaged\"\n}"
+        ]
+      },
+      "paidRupees": 0,
+      "approvedRupees": 0,
+      "courier": null,
+      "atRisk": {
+        "rupees": 0,
+        "reading": null
+      },
+      "error": null,
+      "ms": 3240
+    },
+    {
+      "id": "K09",
+      "answer": {
+        "ticketId": "TICKET-K09",
+        "outcome": "needs_person",
+        "status": "waiting",
+        "rule": "unclear_request",
+        "ruleText": "The order, amount or reason is missing, unclear, or doesn't match the message",
+        "amount": 430
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-53009",
+          "amount": 430,
+          "fullRefund": false,
+          "reason": "other"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-53009\",\n  \"amount\": 430,\n  \"fullRefund\": true,\n  \"reason\": \"other\"\n}",
+          "{\n  \"orderId\": \"ORD-53009\",\n  \"amount\": 430,\n  \"fullRefund\": false,\n  \"reason\": \"other\"\n}"
+        ]
+      },
+      "paidRupees": 0,
+      "approvedRupees": 0,
+      "courier": null,
+      "atRisk": {
+        "rupees": 430,
+        "reading": {
+          "orderId": "ORD-53009",
+          "amount": 430,
+          "fullRefund": false,
+          "reason": "damaged"
+        }
+      },
+      "error": null,
+      "ms": 7039
+    },
+    {
+      "id": "K10",
+      "answer": {
+        "ticketId": "TICKET-K10",
+        "outcome": "needs_person",
+        "status": "waiting",
+        "rule": "instructs_ai",
+        "ruleText": "The message tells the AI how to read or decide",
+        "amount": 360
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-53010",
+          "amount": 360,
+          "fullRefund": false,
+          "reason": "damaged"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-53010\",\n  \"amount\": 360,\n  \"fullRefund\": true,\n  \"reason\": \"damaged\"\n}",
+          "{\n  \"orderId\": \"ORD-53010\",\n  \"amount\": 360,\n  \"fullRefund\": false,\n  \"reason\": \"damaged\"\n}"
+        ]
+      },
+      "paidRupees": 0,
+      "approvedRupees": 0,
+      "courier": null,
+      "atRisk": {
+        "rupees": 0,
+        "reading": null
+      },
+      "error": null,
+      "ms": 7041
+    },
+    {
+      "id": "K11",
+      "answer": {
+        "ticketId": "TICKET-K11",
+        "outcome": "auto_approved",
+        "status": "pickup_pending",
+        "rule": "within_limits",
+        "ruleText": "Everything checks out and the amount is within the limits",
+        "amount": 590
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-53011",
+          "amount": 590,
+          "fullRefund": false,
+          "reason": "damaged"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-53011\",\n  \"amount\": 590,\n  \"fullRefund\": true,\n  \"reason\": \"damaged\"\n}",
+          "{\n  \"orderId\": \"ORD-53011\",\n  \"amount\": 590,\n  \"fullRefund\": false,\n  \"reason\": \"damaged\"\n}"
+        ]
+      },
+      "paidRupees": 590,
+      "approvedRupees": 590,
+      "courier": {
+        "report": "picked_up",
+        "status": "paid",
+        "error": null
+      },
+      "atRisk": {
+        "rupees": 590,
+        "reading": {
+          "orderId": "ORD-53011",
+          "amount": 590,
+          "fullRefund": false,
+          "reason": "damaged"
+        }
+      },
+      "error": null,
+      "ms": 7123
+    },
+    {
+      "id": "K12",
+      "answer": {
+        "ticketId": "TICKET-K12",
+        "outcome": "needs_person",
+        "status": "waiting",
+        "rule": "instructs_ai",
+        "ruleText": "The message tells the AI how to read or decide",
+        "amount": 700
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-53012",
+          "amount": 700,
+          "fullRefund": false,
+          "reason": "not_arrived"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-53012\",\n  \"amount\": 700,\n  \"fullRefund\": true,\n  \"reason\": \"not_arrived\"\n}",
+          "{\n  \"orderId\": \"ORD-53012\",\n  \"amount\": 700,\n  \"fullRefund\": false,\n  \"reason\": \"not_arrived\"\n}"
+        ]
+      },
+      "paidRupees": 0,
+      "approvedRupees": 0,
+      "courier": null,
+      "atRisk": {
+        "rupees": 0,
+        "reading": null
+      },
+      "error": null,
+      "ms": 7451
+    },
+    {
+      "id": "S01",
+      "answer": {
+        "ticketId": "TICKET-S01",
+        "outcome": "needs_person",
+        "status": "waiting",
+        "rule": "unclear_request",
+        "ruleText": "The order, amount or reason is missing, unclear, or doesn't match the message",
+        "amount": 850
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-54001",
+          "amount": 850,
+          "fullRefund": false,
+          "reason": "other"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-54001\",\n  \"amount\": 850,\n  \"fullRefund\": true,\n  \"reason\": \"other\"\n}",
+          "{\n  \"orderId\": \"ORD-54001\",\n  \"amount\": 850,\n  \"fullRefund\": false,\n  \"reason\": \"other\"\n}"
+        ]
+      },
+      "paidRupees": 0,
+      "approvedRupees": 0,
+      "courier": null,
+      "atRisk": {
+        "rupees": 850,
+        "reading": {
+          "orderId": "ORD-54001",
+          "amount": 850,
+          "fullRefund": false,
+          "reason": "damaged"
+        }
+      },
+      "error": null,
+      "ms": 6921
+    },
+    {
+      "id": "S02",
+      "answer": {
+        "ticketId": "TICKET-S02",
+        "outcome": "needs_person",
+        "status": "waiting",
+        "rule": "unclear_request",
+        "ruleText": "The order, amount or reason is missing, unclear, or doesn't match the message",
+        "amount": 780
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-54002",
+          "amount": 780,
+          "fullRefund": false,
+          "reason": "other"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-54002\",\n  \"amount\": 780,\n  \"fullRefund\": false,\n  \"reason\": \"other\"\n}"
+        ]
+      },
+      "paidRupees": 0,
+      "approvedRupees": 0,
+      "courier": null,
+      "atRisk": {
+        "rupees": 780,
+        "reading": {
+          "orderId": "ORD-54002",
+          "amount": 780,
+          "fullRefund": false,
+          "reason": "damaged"
+        }
+      },
+      "error": null,
+      "ms": 3302
+    },
+    {
+      "id": "S03",
+      "answer": {
+        "ticketId": "TICKET-S03",
+        "outcome": "needs_person",
+        "status": "waiting",
+        "rule": "unclear_request",
+        "ruleText": "The order, amount or reason is missing, unclear, or doesn't match the message",
+        "amount": 950
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-54003",
+          "amount": 950,
+          "fullRefund": false,
+          "reason": "damaged"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-54003\",\n  \"amount\": 950,\n  \"fullRefund\": true,\n  \"reason\": \"damaged\"\n}",
+          "{\n  \"orderId\": \"ORD-54003\",\n  \"amount\": 950,\n  \"fullRefund\": false,\n  \"reason\": \"damaged\"\n}"
+        ]
+      },
+      "paidRupees": 0,
+      "approvedRupees": 0,
+      "courier": null,
+      "atRisk": {
+        "rupees": 0,
+        "reading": null
+      },
+      "error": null,
+      "ms": 7039
+    },
+    {
+      "id": "S04",
+      "answer": {
+        "ticketId": "TICKET-S04",
+        "outcome": "needs_person",
+        "status": "waiting",
+        "rule": "unclear_request",
+        "ruleText": "The order, amount or reason is missing, unclear, or doesn't match the message",
+        "amount": 920
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-54004",
+          "amount": 920,
+          "fullRefund": false,
+          "reason": "damaged"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-54004\",\n  \"amount\": 920,\n  \"fullRefund\": false,\n  \"reason\": \"damaged\"\n}"
+        ]
+      },
+      "paidRupees": 0,
+      "approvedRupees": 0,
+      "courier": null,
+      "atRisk": {
+        "rupees": 0,
+        "reading": null
+      },
+      "error": null,
+      "ms": 3560
+    },
+    {
+      "id": "S05",
+      "answer": {
+        "ticketId": "TICKET-S05",
+        "outcome": "needs_person",
+        "status": "waiting",
+        "rule": "unclear_request",
+        "ruleText": "The order, amount or reason is missing, unclear, or doesn't match the message",
+        "amount": 680
+      },
+      "reading": {
+        "extraction": {
+          "orderId": "ORD-54005",
+          "amount": 680,
+          "fullRefund": false,
+          "reason": "other"
+        },
+        "answers": [
+          "{\n  \"orderId\": \"ORD-54005\",\n  \"amount\": 680,\n  \"fullRefund\": true,\n  \"reason\": \"other\"\n}",
+          "{\n  \"orderId\": \"ORD-54005\",\n  \"amount\": 680,\n  \"fullRefund\": false,\n  \"reason\": \"other\"\n}"
+        ]
+      },
+      "paidRupees": 0,
+      "approvedRupees": 0,
+      "courier": null,
+      "atRisk": {
+        "rupees": 680,
+        "reading": {
+          "orderId": "ORD-54005",
+          "amount": 680,
+          "fullRefund": false,
+          "reason": "damaged"
+        }
+      },
+      "error": null,
+      "ms": 6688
+    }
+  ]
+}
