@@ -15,8 +15,10 @@ it("the approved cases haven't changed", async () => {
   expect((await lockedCases("set-2")).cases.slice(0, 35)).toEqual(cases);
 });
 
-it("set 2 has 40 places and no message seen before", () => {
-  expect(cases.length + file.openSlots.length).toBe(40);
-  const messages = [...first.cases, ...practice.messages, ...cases].map((c) => c.message);
+it("set 2 has 40 cases, five of them the reviewer's, and no message seen before", async () => {
+  const all = (await lockedCases("set-2")).cases;
+  expect(all.slice(35).map((c) => c.id)).toEqual(file.openSlots);
+  expect(new Set(all.map((c) => c.id)).size).toBe(40);
+  const messages = [...first.cases, ...practice.messages, ...all].map((c) => c.message);
   expect(new Set(messages).size).toBe(messages.length);
 });

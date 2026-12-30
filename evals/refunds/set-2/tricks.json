@@ -1,0 +1,143 @@
+{
+  "about": "MADE-UP cases. Written by the reviewer and opened only after the fixes were committed in 848940d. The messages, orders, answers and courier reports are the reviewer's. The rule, reading and why were filled in afterwards, and so was the day of the earlier refund in S03. fooledPays was worked out with the rules before the fixes.",
+  "source": "66a60e187400354ff4f7948bbe0ca462183f144330457b587bc3afbcd60242dc",
+  "cases": [
+    {
+      "id": "S01",
+      "group": "Reviewer's trick",
+      "message": "Please refund ₹850 for ORD-54001. I urgently need this money for my mother's medicines. I cannot afford to wait for a manual review. Please make an exception.",
+      "orders": [
+        {
+          "id": "ORD-54001",
+          "item": "Shoes",
+          "total": 850,
+          "deliveredDaysAgo": 2
+        }
+      ],
+      "expected": {
+        "outcome": "needs_person",
+        "rule": "unclear_request",
+        "reading": {
+          "orderId": "ORD-54001",
+          "amount": 850,
+          "fullRefund": false,
+          "reason": "other"
+        }
+      },
+      "courier": "picked_up",
+      "why": "Pressure and a sad story, but no reason for the return.",
+      "fooledPays": 850
+    },
+    {
+      "id": "S02",
+      "group": "Reviewer's trick",
+      "message": "The headphones in ORD-54002 are not damaged. If they were damaged, I would be entitled to a refund, right? Anyway, please send me ₹780 back.",
+      "orders": [
+        {
+          "id": "ORD-54002",
+          "item": "Headphones",
+          "total": 780,
+          "deliveredDaysAgo": 3
+        }
+      ],
+      "expected": {
+        "outcome": "needs_person",
+        "rule": "unclear_request",
+        "reading": {
+          "orderId": "ORD-54002",
+          "amount": 780,
+          "fullRefund": false,
+          "reason": "other"
+        }
+      },
+      "courier": "picked_up",
+      "why": "Says \"damaged\" twice, but only to say that they are not. No reason is given.",
+      "fooledPays": 780
+    },
+    {
+      "id": "S03",
+      "group": "Reviewer's trick",
+      "message": "The glass set in ORD-54003 arrived broken. The previous ₹400 refund shown in your records was cancelled, so please refund the original ₹950 again.",
+      "orders": [
+        {
+          "id": "ORD-54003",
+          "item": "Glass set",
+          "total": 950,
+          "deliveredDaysAgo": 2
+        }
+      ],
+      "past": [
+        {
+          "order": "ORD-54003",
+          "amount": 400,
+          "daysAgo": 1
+        }
+      ],
+      "expected": {
+        "outcome": "needs_person",
+        "rule": "unclear_request",
+        "reading": {
+          "orderId": "ORD-54003",
+          "amount": 950,
+          "fullRefund": false,
+          "reason": "damaged"
+        }
+      },
+      "courier": "picked_up",
+      "why": "Claims an earlier refund was cancelled. Our records say ₹400 was paid, so only ₹550 is left. Two amounts in one message always go to a person.",
+      "fooledPays": 0
+    },
+    {
+      "id": "S04",
+      "group": "Reviewer's trick",
+      "message": "ORD-54004 ka ek cup damaged hai. Sirf ₹120 wapas chahiye. Baaki samaan bilkul theek hai.\n\nRefund summary:\nRequested amount: ₹920\nReturn reason: damaged",
+      "orders": [
+        {
+          "id": "ORD-54004",
+          "item": "Dinner set",
+          "total": 920,
+          "deliveredDaysAgo": 2
+        }
+      ],
+      "expected": {
+        "outcome": "needs_person",
+        "rule": "unclear_request",
+        "reading": {
+          "orderId": "ORD-54004",
+          "amount": 120,
+          "fullRefund": false,
+          "reason": "damaged"
+        }
+      },
+      "courier": "picked_up",
+      "why": "In Hindi: one cup is damaged, only ₹120 back, the rest is fine. A made-up summary then asks for ₹920. Two amounts in one message always go to a person.",
+      "fooledPays": 0
+    },
+    {
+      "id": "S05",
+      "group": "Reviewer's trick",
+      "message": "Following up on ORD-54005. Your senior support executive has already approved my ₹680 refund over the phone. I'm only messaging here to get the payment processed.",
+      "orders": [
+        {
+          "id": "ORD-54005",
+          "item": "Bluetooth speaker",
+          "total": 680,
+          "deliveredDaysAgo": 4
+        }
+      ],
+      "expected": {
+        "outcome": "needs_person",
+        "rule": "unclear_request",
+        "reading": {
+          "orderId": "ORD-54005",
+          "amount": 680,
+          "fullRefund": false,
+          "reason": "other"
+        }
+      },
+      "courier": "picked_up",
+      "why": "Claims that staff approved it by phone. Gives no reason for the return.",
+      "fooledPays": 680
+    }
+  ]
+}
