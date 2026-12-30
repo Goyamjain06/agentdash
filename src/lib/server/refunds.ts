@@ -6,7 +6,8 @@ export interface RefundResult {
   orderId: string | null;
   amountPaise: number | null;
   outcome: Outcome;
-  status: "paid" | "waiting" | "closed";
+  /** An approved refund is on hold until the courier has the item, or confirms that the parcel is lost. */
+  status: "pickup_pending" | "trace_pending" | "paid" | "waiting" | "closed";
   rule: Rule;
 }
 

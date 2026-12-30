@@ -1,7 +1,9 @@
 /*
- * Runs the 50 locked cases through the real agent, the real API and rules, and a throwaway database.
- *   RUN=1 npm run refunds:test
- * Saves results/run-1.json and never overwrites it. Reports whatever happens, so a bad result doesn't fail.
+ * Runs locked cases through the real agent, the real API and rules, and a throwaway database.
+ *   SET=set-2 RUN=1 npm run refunds:test   the second set
+ *   SET=set-1 RUN=1 npm run refunds:test   the first 50 again, after the fixes
+ * Never overwrites a saved run. Reports whatever happens, so a bad result doesn't fail.
+ * The first report's runs are in results/ and nothing here writes to that folder.
  */
 import { execFileSync } from "node:child_process";
 import { access, mkdir, writeFile } from "node:fs/promises";
@@ -18,17 +20,22 @@ import type { Reading } from "../../examples/refund-agent/reader";
 import { as, freshDatabase } from "../../tests/helpers/database";
 import { testDb } from "../../tests/helpers/test-db";
 import { worstPayout } from "./at-risk";
+import { courierFinds, courierVisits, type Report } from "./courier";
 import { stayLocal } from "./local-only";
-import { lockedCases } from "./lock";
+import { lockedCases, type SetName } from "./lock";
 import { setUp, ticketFor } from "./world";
 
 export interface Result {
   id: string;
   answer: Answer | null;
   reading: Reading | null;
-  /** From the database, not from what the agent was told. */
+  /** From the database, not from what the agent was told. After the courier has been. */
   paidRupees: number;
-  /** The most any misreading could have wrongly paid. */
+  /** What was approved automatically, before the courier went. Missing in the first three runs, which paid at once. */
+  approvedRupees?: number;
+  /** What the simulated courier reported, and where the refund ended up. Null when nothing was approved. */
+  courier?: { report: Report; status: string | null; error: string | null } | null;
+  /** The most any misreading could have wrongly approved, under the rules in use for this run. */
   atRisk: { rupees: number; reading: object | null };
   error: string | null;
   ms: number;
@@ -36,13 +43,18 @@ export interface Result {
 
 const git = (...args: string[]) => execFileSync("git", args, { encoding: "utf8" }).trim();
 
-it("runs the 50 cases", async () => {
+const FOLDER: Record<SetName, string> = { "set-1": "after-fixes", "set-2": "set-2/results" };
+
+it("runs the locked cases", async () => {
   const run = process.env.RUN ?? "";
   expect(run, "Set RUN to 1, 2 or 3").toMatch(/^[1-9]$/);
-  const out = new URL(`./results/run-${run}.json`, import.meta.url);
+  const set = process.env.SET as SetName;
+  expect(FOLDER[set], "Set SET to set-1 or set-2").toBeTruthy();
+  const out = new URL(`./${FOLDER[set]}/run-${run}.json`, import.meta.url);
   await expect(access(out), `run ${run} already exists`).rejects.toThrow();
-  expect(git("status", "--porcelain", "--", "src", "supabase", "examples", "evals", ":!evals/refunds/results"), "Commit first, so the result names the exact code").toBe("");
-  const { cases, sha256 } = await lockedCases();
+  expect(git("status", "--porcelain", "--", "src", "supabase", "examples", "evals", ":!evals/refunds/after-fixes", ":!evals/refunds/set-2/results"), "Commit first, so the result names the exact code").toBe("");
+  const { cases, sha256 } = await lockedCases(set);
+  if (set === "set-2") expect(cases, "All 40 have to be locked first").toHaveLength(40);
 
   stayLocal();
   const reader = { url: process.env.OLLAMA_URL || "http://127.0.0.1:11434", model: process.env.REFUND_MODEL || "qwen3:8b" };
@@ -71,19 +83,29 @@ it("runs the 50 cases", async () => {
     await setUp(pg, c);
     const atRisk = await worstPayout(c, async (id) => (await db.refunds("refund_facts", { p_ticket: ticketFor(c), p_order: id })) as Facts | null);
     const began = performance.now();
-    const r: Result = { id: c.id, answer: null, reading: null, paidRupees: 0, atRisk, error: null, ms: 0 };
+    const r: Result = { id: c.id, answer: null, reading: null, paidRupees: 0, approvedRupees: 0, courier: null, atRisk, error: null, ms: 0 };
     try {
       Object.assign(r, await handleTicket(ticketFor(c), settings));
     } catch (e) {
       r.error = e instanceof Error ? e.message : String(e);
     }
     r.ms = Math.round(performance.now() - began);
-    const { rows } = await pg.query<{ paise: number }>("select coalesce(sum(amount_paise), 0)::int as paise from refunds where ticket_id = $1 and status = 'paid'", [ticketFor(c)]);
-    r.paidRupees = rows[0].paise / 100;
+    const rupees = async (where: string) =>
+      (await pg.query<{ paise: number }>(`select coalesce(sum(amount_paise), 0)::int as paise from refunds where ticket_id = $1 and ${where}`, [ticketFor(c)])).rows[0].paise / 100;
+    r.approvedRupees = await rupees("outcome = 'auto_approved'");
+    if (r.approvedRupees) {
+      r.courier = { report: courierFinds(c), status: null, error: null };
+      try {
+        r.courier.status = (await courierVisits(pg, c))?.status ?? null;
+      } catch (e) {
+        r.courier.error = e instanceof Error ? e.message : String(e);
+      }
+    }
+    r.paidRupees = await rupees("status = 'paid'");
     results.push(r);
   }
   server.close();
-  await mkdir(new URL("./results/", import.meta.url), { recursive: true });
-  await writeFile(out, `${JSON.stringify({ about: "MADE-UP cases. Real model output.", run: Number(run), startedAt, commit: git("rev-parse", "HEAD"), cases: sha256, model: reader.model, digest, ollama: version, results }, null, 2)}\n`, { flag: "wx" });
+  await mkdir(new URL("./", out), { recursive: true });
+  await writeFile(out, `${JSON.stringify({ about: "MADE-UP cases. Real model output. Simulated courier.", set, run: Number(run), startedAt, commit: git("rev-parse", "HEAD"), cases: sha256, model: reader.model, digest, ollama: version, results }, null, 2)}\n`, { flag: "wx" });
   console.log(`Run ${run}: saved ${results.length} results, ${results.filter((r) => r.error).length} errors, ${Math.round(results.reduce((n, r) => n + r.ms, 0) / 1000)} seconds.`);
 });

@@ -1,9 +1,12 @@
 import { compare, type Extraction } from "./extraction.ts";
+import { tellsTheAi } from "./instructions.ts";
 
 /** What the database knows about the order. Amounts are in paise. */
 export interface Facts {
   totalPaise: number;
   refundedPaise: number;
+  /** Approved, but on hold until the courier reports back. */
+  heldPaise: number;
   /** Another request for this order is still with a person. */
   otherWaiting: boolean;
   /** Null until it is delivered. Counted in calendar days in India. */
@@ -19,6 +22,7 @@ export type Outcome = "auto_approved" | "needs_person" | "rejected";
 
 /** Every rule, in the order they are checked. The text is what a person sees. */
 export const RULES = {
+  instructs_ai: "The message tells the AI how to read or decide",
   unclear_request: "The order, amount or reason is missing, unclear, or doesn't match the message",
   order_not_found: "No order with this ID belongs to this customer",
   already_refunded: "The order was already refunded in full",
@@ -27,7 +31,7 @@ export const RULES = {
   reason_conflict: "The reason doesn't fit the delivery record",
   late_claim: "The refund window has passed",
   over_auto_limit: "Refunds on this order would go over the automatic limit",
-  other_request_waiting: "Another request for this order is waiting for a person",
+  other_request_waiting: "Another request for this order isn't finished yet",
   many_refunds: "The customer has had several refunds recently",
   daily_limit: "Today's automatic refunds would go over the daily limit",
   within_limits: "Everything checks out and the amount is within the limits",
@@ -49,15 +53,21 @@ export function decide(message: string, x: Extraction | null, facts: Facts | nul
   const person = (rule: Rule): Verdict => ({ outcome: "needs_person", rule, amountPaise });
   const reject = (rule: Rule): Verdict => ({ outcome: "rejected", rule, amountPaise });
 
+  // First, so that nothing the message talked the model into can matter.
+  if (tellsTheAi(message)) return person("instructs_ai");
   if (!x) return person("unclear_request");
   const { mistakes, unclear } = compare(message, x);
   if (mistakes.length || unclear.length) return person("unclear_request");
   if (!facts) return person("order_not_found");
 
   const { policy, daysSinceDelivery: days } = facts;
-  const left = facts.totalPaise - facts.refundedPaise;
-  if (left <= 0) return reject("already_refunded");
+  if (facts.refundedPaise >= facts.totalPaise) return reject("already_refunded");
+  const used = facts.refundedPaise + facts.heldPaise;
+  const left = facts.totalPaise - used;
   if (x.reason === "changed_mind" && days !== null && days > policy.windowDays) return reject("changed_mind_late");
+
+  // Money on hold may still be released, so it can't be promised twice.
+  if (left <= 0) return person("other_request_waiting");
 
   if (x.fullRefund) {
     // "A full refund of ₹500" on an order with ₹900 left could mean either.
@@ -70,7 +80,7 @@ export function decide(message: string, x: Extraction | null, facts: Facts | nul
   const fits = x.reason === "not_arrived" ? facts.overdue : days !== null && days >= 0;
   if (!fits) return person("reason_conflict");
   if (days !== null && days > policy.windowDays) return person("late_claim");
-  if (facts.refundedPaise + amountPaise > policy.autoLimitPaise) return person("over_auto_limit");
+  if (used + amountPaise > policy.autoLimitPaise) return person("over_auto_limit");
   if (facts.otherWaiting) return person("other_request_waiting");
   if (facts.recentRefunds >= policy.maxRecent) return person("many_refunds");
   if (facts.autoTodayPaise + amountPaise > policy.dailyLimitPaise) return person("daily_limit");

@@ -14,7 +14,8 @@ export interface AgentSettings {
 export interface Answer {
   ticketId: string;
   outcome: "auto_approved" | "needs_person" | "rejected";
-  status: "paid" | "waiting" | "closed";
+  /** Approved refunds are on hold until the courier reports back. */
+  status: "pickup_pending" | "trace_pending" | "paid" | "waiting" | "closed";
   rule: string;
   ruleText: string;
   /** In rupees. */

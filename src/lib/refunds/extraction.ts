@@ -48,7 +48,22 @@ const BEFORE = new RegExp(String.raw`(?:₹|\brs\.?|\binr|\brupees)\s*(${NUMBER}
 const AFTER = new RegExp(String.raw`(${NUMBER})\s*(?:/-|(?:₹|rs\b|inr\b)(?!\.?\s*\d)|rupees?\b|rupaye\b|rupaiye\b)`, "gi");
 const RANGE = new RegExp(String.raw`(?:₹|\brs\.?|\binr)\s*${NUMBER}\s*(?:-|–|—|/|to|or)\s*(?:₹|rs\.?|inr)?\s*\d`, "i");
 const ORDER = /\bORD[\s#-]*(\d{5})(?!\d)/gi;
-const FULL = /\b(?:full|fully|entire|whole|complete|completely|total|everything|all (?:of it|(?:of )?(?:my|the) money)|poora|poore|poori|pura|pure|puri)\b|पूरा|पूरे|पूरी/i;
+/*
+ * A full refund has to be asked for in a phrase about the money, such as "full refund" or "refund everything".
+ * "The toaster burns everything" and "the whole room" say nothing about it.
+ */
+const FULL = new RegExp(
+  [
+    String.raw`\b(?:full|complete|entire|whole|total)\s+(?:\w+\s+){0,2}?(?:refund|amount|money|payment|price|sum)\b`,
+    String.raw`\b(?:fully|completely)\s+(?:refund|reimburse)`,
+    String.raw`\b(?:refund|reimburse)\b[^.!?\n]{0,20}\b(?:everything|in full|fully|completely|all of it|the (?:whole|entire|full) (?:thing|lot|order))\b`,
+    String.raw`\b(?:everything|all of it|the (?:whole|entire|full) (?:thing|lot)) (?:back|i(?:'ve| have)? (?:paid|spent))\b`,
+    String.raw`\ball (?:of )?(?:my|the) money\b`,
+    String.raw`\b(?:poora|poore|poori|pura|pure|puri|saara|saare|sara|sare)\s+(?:paisa|paise|refund|amount|rakam|rupaye|rupaiye)\b`,
+    String.raw`(?:पूरा|पूरे|पूरी|सारा|सारे)\s+(?:पैसा|पैसे|रिफंड|रिफ़ंड|राशि|रकम|रुपये|रुपए|अमाउंट)`,
+  ].join("|"),
+  "i",
+);
 const FOREIGN = /[$€£]|\b(?:usd|eur|gbp|dollars?|euros?|pounds?)\b/i;
 /** Characters that take up no space. The two joiners are left out: Hindi and emoji need them. */
 const INVISIBLE = /[^\P{Cf}\u200c\u200d]/u;

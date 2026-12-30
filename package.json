@@ -14,7 +14,8 @@
     "refunds:practice": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON evals/refunds/practice.ts",
     "refunds:review": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON evals/refunds/review.ts",
     "refunds:test": "vitest run --config evals/refunds/vitest.config.mts",
-    "refunds:report": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON evals/refunds/report.ts"
+    "refunds:report": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON evals/refunds/report.ts",
+    "refunds:report-2": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON evals/refunds/report-2.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
